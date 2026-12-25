@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5-Card Draw Poker — GameHub</title>
+<meta name="description" content="Play 5-Card Draw Poker free online. Hold or draw, beat the dealer. Instant play.">
+<meta name="theme-color" content="#0a0000">
+<link rel="canonical" href="https://gamehub.modulelabs.in/poker/poker.html">
+<style>
+:root{--bg:#080000;--panel:#1a0808;--red:#ff2d2d;--yellow:#ffd400;--orange:#ff6a00;--text:#fff4e8;--muted:#c9a39a;--line:rgba(255,45,45,.28);--r:14px;--green:#0c6b2a;--green2:#0a4f1f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100vh}
+body{background:radial-gradient(900px 500px at 12% -10%,rgba(255,45,45,.3),transparent 60%),radial-gradient(900px 500px at 88% 0%,rgba(255,212,0,.16),transparent 55%),linear-gradient(180deg,#080000,#120404 45%,#080000);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5;overflow-x:hidden}
+a{color:var(--yellow)}
+header{position:relative;z-index:1;text-align:center;padding:14px 16px 8px;border-bottom:1px solid var(--line)}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--yellow);text-decoration:none;font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px}
+header h1{margin:0;font-size:clamp(20px,5vw,32px);font-weight:900;letter-spacing:-.5px;text-transform:uppercase;background:linear-gradient(90deg,#ff2d2d,#ff6a00,#ffd400);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 18px rgba(255,45,45,.45))}
+main{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:14px 12px 40px}
+.table{background:radial-gradient(circle at 50% 20%,#14803a 0%,var(--green) 45%,var(--green2) 100%);border:6px solid #3a1f0f;border-radius:20px;padding:18px 14px;box-shadow:0 18px 44px rgba(0,0,0,.6),inset 0 0 60px rgba(0,0,0,.45)}
+.section{margin:8px 0 14px}
+.section h2{margin:0 0 8px;font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--yellow);text-shadow:0 0 12px rgba(255,212,0,.4)}
+.hand{display:flex;flex-wrap:wrap;gap:8px;min-height:120px}
+.card{position:relative;width:82px;height:118px;border-radius:10px;background:#fff;color:#111;box-shadow:0 8px 18px rgba(0,0,0,.45);display:flex;flex-direction:column;justify-content:space-between;padding:5px 6px;font-weight:800;cursor:pointer;animation:deal .3s cubic-bezier(.2,.8,.3,1) both;transition:transform .12s,box-shadow .12s}
+@keyframes deal{from{opacity:0;transform:translateY(-14px) rotate(-5deg) scale(.94)}to{opacity:1;transform:none}}
+.card.red{color:#d40000}
+.card.black{color:#111}
+.card.back{background:repeating-linear-gradient(45deg,#7a0d0d 0 9px,#a11414 9px 18px);border:2px solid #ffd400}
+.card.back::after{content:"♠";position:absolute;inset:0;display:grid;place-items:center;font-size:30px;color:rgba(255,212,0,.85)}
+.card .corner{display:flex;flex-direction:column;align-items:center;line-height:1;font-size:13px}
+.card .corner.bottom{transform:rotate(180deg)}
+.card .center{position:absolute;inset:0;display:grid;place-items:center;font-size:36px}
+.card.selected{outline:3px solid var(--yellow);outline-offset:1px;transform:translateY(-6px)}
+.card.held{box-shadow:0 0 0 3px var(--yellow),0 8px 18px rgba(0,0,0,.45)}
+.msg{margin:12px auto 0;text-align:center;padding:10px 16px;border-radius:12px;background:rgba(0,0,0,.45);border:1px solid rgba(255,212,0,.25);font-size:14px;font-weight:700;max-width:520px;min-height:42px;display:flex;align-items:center;justify-content:center}
+.msg.win{border-color:rgba(57,255,20,.6);color:#9dff8a}
+.msg.lose{border-color:rgba(255,45,45,.6);color:#ff8a8a}
+.msg.push{border-color:rgba(255,212,0,.6);color:var(--yellow)}
+.actions{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border:none;border-radius:999px;background:linear-gradient(90deg,var(--yellow),var(--orange));color:#1a0000;font-weight:900;font-size:12px;letter-spacing:1.1px;text-transform:uppercase;cursor:pointer;box-shadow:0 0 18px rgba(255,212,0,.4),0 3px 0 #b36b00;transition:transform .12s,box-shadow .12s,filter .18s;font-family:inherit}
+.btn:hover{filter:brightness(1.08);box-shadow:0 0 26px rgba(255,212,0,.65),0 5px 0 #b36b00}
+.btn:active{transform:translateY(2px)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:rgba(26,8,8,.9);color:var(--yellow);border:1.5px solid var(--line);box-shadow:none}
+footer{text-align:center;padding:14px 16px 22px;color:#9a6f66;font-size:12px}
+footer a{color:var(--muted);text-decoration:none;margin:0 6px}
+footer a:hover{color:var(--yellow)}
+@media(max-width:560px){.card{width:62px;height:90px}.card .center{font-size:26px}.card .corner{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../index.html">← Back to Games</a>
+  <h1>5-Card Draw Poker</h1>
+</header>
+<main>
+  <div class="table">
+    <div class="section">
+      <h2>Dealer's Hand <span id="dealerHandName" style="color:var(--muted);font-weight:600;letter-spacing:0"></span></h2>
+      <div class="hand" id="dealerHand"></div>
+    </div>
+    <div class="section">
+      <h2>Your Hand <span id="playerHandName" style="color:var(--muted);font-weight:600;letter-spacing:0"></span></h2>
+      <div class="hand" id="playerHand"></div>
+    </div>
+  </div>
+
+  <div class="msg" id="msg" role="status" aria-live="polite">Press Deal to start. Then hold cards you want to keep.</div>
+
+  <div class="actions">
+    <button class="btn" id="dealBtn" type="button">🃏 Deal</button>
+    <button class="btn ghost" id="drawBtn" type="button" disabled>🔄 Draw</button>
+    <button class="btn ghost" id="resetBtn" type="button">New Game</button>
+  </div>
+</main>
+<footer>© <span id="y"></span> GameHub · <a href="/">Home</a> · <a href="feedback.html">Feedback</a></footer>
+
+<script>
+(function(){
+  'use strict';
+  document.getElementById('y').textContent = new Date().getFullYear();
+
+  const SUITS = [{s:'♠',c:'black'},{s:'♥',c:'red'},{s:'♦',c:'red'},{s:'♣',c:'black'}];
+  const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+  const HAND_NAMES = {
+    'Royal Flush': 10, 'Straight Flush': 9, 'Four of a Kind': 8,
+    'Full House': 7, 'Flush': 6, 'Straight': 5, 'Three of a Kind': 4,
+    'Two Pair': 3, 'One Pair': 2, 'High Card': 1
+  };
+
+  const dealerHandEl = document.getElementById('dealerHand');
+  const playerHandEl = document.getElementById('playerHand');
+  const msgEl = document.getElementById('msg');
+  const dealBtn = document.getElementById('dealBtn');
+  const drawBtn = document.getElementById('drawBtn');
+  const dealerHandName = document.getElementById('dealerHandName');
+  const playerHandName = document.getElementById('playerHandName');
+
+  let deck = [], playerHand = [], dealerHand = [], held = [false,false,false,false,false];
+  let stage = 'idle';
+
+  function shuffle(a){
+    for(let i = a.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function buildDeck(){
+    const d = [];
+    SUITS.forEach(function(suit){
+      RANKS.forEach(function(rank){ d.push({rank, suit:suit.s, color:suit.c}); });
+    });
+    return shuffle(d);
+  }
+
+  function rankValue(r){ return RANKS.indexOf(r) + 1; }
+
+  function cardHTML(card, faceUp, isHeld, index){
+    if(!faceUp){
+      return '<div class="card back"></div>';
+    }
+    const cls = 'card ' + card.color + (isHeld ? ' held' : '');
+    return '<div class="' + cls + '" data-idx="' + index + '">' +
+      '<div class="corner"><span>' + card.rank + '</span><span>' + card.suit + '</span></div>' +
+      '<div class="center">' + card.suit + '</div>' +
+      '<div class="corner bottom"><span>' + card.rank + '</span><span>' + card.suit + '</span></div>' +
+      '</div>';
+  }
+
+  function evaluateHand(hand){
+    const ranks = hand.map(function(c){ return rankValue(c.rank); }).sort(function(a,b){ return a-b; });
+    const suits = hand.map(function(c){ return c.suit; });
+    const isFlush = suits.every(function(s){ return s === suits[0]; });
+    const isStraight = ranks[4] - ranks[0] === 4 && new Set(ranks).size === 5;
+    const isRoyal = isFlush && isStraight && ranks[0] === 10;
+
+    const counts = {};
+    ranks.forEach(function(r){ counts[r] = (counts[r] || 0) + 1; });
+    const freq = Object.values(counts).sort(function(a,b){ return b-a; });
+
+    if(isRoyal) return {name:'Royal Flush', score: HAND_NAMES['Royal Flush'], tiebreak: ranks};
+    if(isFlush && isStraight) return {name:'Straight Flush', score: HAND_NAMES['Straight Flush'], tiebreak: ranks};
+    if(freq[0] === 4) return {name:'Four of a Kind', score: HAND_NAMES['Four of a Kind'], tiebreak: ranks};
+    if(freq[0] === 3 && freq[1] === 2) return {name:'Full House', score: HAND_NAMES['Full House'], tiebreak: ranks};
+    if(isFlush) return {name:'Flush', score: HAND_NAMES['Flush'], tiebreak: ranks};
+    if(isStraight) return {name:'Straight', score: HAND_NAMES['Straight'], tiebreak: ranks};
+    if(freq[0] === 3) return {name:'Three of a Kind', score: HAND_NAMES['Three of a Kind'], tiebreak: ranks};
+    if(freq[0] === 2 && freq[1] === 2) return {name:'Two Pair', score: HAND_NAMES['Two Pair'], tiebreak: ranks};
+    if(freq[0] === 2) return {name:'One Pair', score: HAND_NAMES['One Pair'], tiebreak: ranks};
+    return {name:'High Card', score: HAND_NAMES['High Card'], tiebreak: ranks};
+  }
+
+  function compareHands(a, b){
+    if(a.score !== b.score) return a.score - b.score;
+    for(let i = a.tiebreak.length - 1; i >= 0; i--){
+      if(a.tiebreak[i] !== b.tiebreak[i]) return a.tiebreak[i] - b.tiebreak[i];
+    }
+    return 0;
+  }
+
+  function setMsg(t, cls){
+    msgEl.textContent = t;
+    msgEl.className = 'msg' + (cls ? ' ' + cls : '');
+  }
+
+  function render(){
+    playerHandEl.innerHTML = playerHand.map(function(c, i){
+      return cardHTML(c, true, held[i], i);
+    }).join('');
+
+    dealerHandEl.innerHTML = dealerHand.map(function(c, i){
+      return cardHTML(c, stage === 'showdown', false, i);
+    }).join('');
+
+    playerHandEl.querySelectorAll('.card').forEach(function(el){
+      el.addEventListener('click', function(){
+        if(stage !== 'hold') return;
+        const idx = parseInt(el.dataset.idx, 10);
+        held[idx] = !held[idx];
+        render();
+      });
+    });
+
+    if(stage === 'showdown'){
+      const p = evaluateHand(playerHand);
+      const d = evaluateHand(dealerHand);
+      playerHandName.textContent = '— ' + p.name;
+      dealerHandName.textContent = '— ' + d.name;
+    } else {
+      playerHandName.textContent = '';
+      dealerHandName.textContent = '';
+    }
+  }
+
+  function deal(){
+    deck = buildDeck();
+    playerHand = [deck.pop(), deck.pop(), deck.pop(), deck.pop(), deck.pop()];
+    dealerHand = [deck.pop(), deck.pop(), deck.pop(), deck.pop(), deck.pop()];
+    held = [false,false,false,false,false];
+    stage = 'hold';
+    dealBtn.disabled = true;
+    drawBtn.disabled = false;
+    setMsg('Click cards you want to HOLD, then press Draw.');
+    render();
+  }
+
+  function draw(){
+    if(stage !== 'hold') return;
+    for(let i = 0; i < 5; i++){
+      if(!held[i]) playerHand[i] = deck.pop();
+    }
+    stage = 'showdown';
+    drawBtn.disabled = true;
+    render();
+
+    const p = evaluateHand(playerHand);
+    const d = evaluateHand(dealerHand);
+    const result = compareHands(p, d);
+
+    setTimeout(function(){
+      if(result > 0){
+        setMsg('🏆 You win! ' + p.name + ' beats ' + d.name, 'win');
+      } else if(result < 0){
+        setMsg('Dealer wins. ' + d.name + ' beats ' + p.name, 'lose');
+      } else {
+        setMsg('Push! Both have ' + p.name, 'push');
+      }
+      dealBtn.disabled = false;
+      dealBtn.textContent = 'Deal Again';
+    }, 200);
+  }
+
+  dealBtn.addEventListener('click', deal);
+  drawBtn.addEventListener('click', draw);
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    stage = 'idle';
+    playerHand = []; dealerHand = []; held = [false,false,false,false,false];
+    dealBtn.disabled = false; drawBtn.disabled = true;
+    dealBtn.textContent = '🃏 Deal';
+    setMsg('Press Deal to start.');
+    render();
+  });
+
+  render();
+})();
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4G7JPGMPJH"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+gtag('js', new Date());
+gtag('config', 'G-4G7JPGMPJH', {
+  'send_page_view': true,
+  'anonymize_ip': true,
+  'allow_google_signals': false
+});
+</script>
+</body>
+</html>

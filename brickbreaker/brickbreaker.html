@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brick Breaker – Play Games</title><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="brickbreaker.css"></head><body><header class="bar"><a href="../index.html">← Games</a><h1>Brick Breaker</h1><button class="btn alt sm" id="new">New</button></header><main><div class="stats"><div class="stat"><small>SCORE</small><b id="sc">0</b></div><div class="stat"><small>LIVES</small><b id="lv">0</b></div><div class="stat"><small>BEST</small><b id="bs">0</b></div></div><canvas class="cvs" id="cv" width="400" height="560"></canvas><p class="hint">Move the mouse / drag / ←→ to steer. Tap or Space to launch. Catch power-ups: <b>W</b> wide · <b>M</b> multi-ball · <b>S</b> slow · <b>+</b> life</p></main><div class="modal" id="modal"><div><h2 id="mt"></h2><p id="mp"></p><button class="btn" id="mb">Play again</button></div></div><script>
+const $=i=>document.getElementById(i);
+function modal(t,p,l,cb){$('mt').textContent=t;$('mp').textContent=p;$('mb').textContent=l;$('modal').classList.add('show');$('mb').onclick=()=>{$('modal').classList.remove('show');cb()}}
+const cv=$('cv'),x=cv.getContext('2d'),W=400,H=560,PH=12,PY=H-30,K={},COLS=['#1e6bff','#3b82ff','#5f9bff','#8fbaff','#29c5f6','#0f43ad','#6aa8ff','#a8c8ff'];
+let pad,balls,bricks,pups,score,lives,lvl,st,raf,last,wideT,slowT,best=+localStorage.brk||0;
+function init(){lvl=1;score=0;lives=3;build()}
+function hud(){$('sc').textContent=score;$('lv').textContent=lives;$('bs').textContent=best}
+function build(){cancelAnimationFrame(raf);const rows=Math.min(8,3+lvl);bricks=[];for(let r=0;r<rows;r++)for(let c=0;c<8;c++)bricks.push({x:14+c*47,y:50+r*22,w:43,h:18,hp:lvl>1&&r<Math.floor(lvl/2)+1?2:1,c:r});
+ pad={x:W/2,w:72};wideT=slowT=0;pups=[];balls=[{x:W/2,y:PY-7,vx:0,vy:0,on:1}];st=0;hud();draw()}
+const spd=()=>330+lvl*18;
+function go(){if(st===2)return;if(st===0){st=1;last=performance.now();raf=requestAnimationFrame(loop)}balls.forEach(b=>{if(b.on){b.on=0;const s=spd();b.vx=s*.3*(Math.random()<.5?-1:1);b.vy=-s*.95}})}
+function loop(n){const dt=Math.min(.03,(n-last)/1000);last=n;pad.w=wideT>0?120:72;wideT-=dt;slowT-=dt;
+ if(K.ArrowLeft||K.a)pad.x-=440*dt;if(K.ArrowRight||K.d)pad.x+=440*dt;pad.x=Math.max(pad.w/2,Math.min(W-pad.w/2,pad.x));
+ const f=slowT>0?.7:1;
+ balls.forEach(b=>{if(b.on){b.x=pad.x;b.y=PY-7;return}
+  for(let s=0;s<3;s++){const ox=b.x;b.x+=b.vx*f*dt/3;b.y+=b.vy*f*dt/3;
+   if(b.x<7){b.x=7;b.vx=Math.abs(b.vx)}if(b.x>W-7){b.x=W-7;b.vx=-Math.abs(b.vx)}if(b.y<7){b.y=7;b.vy=Math.abs(b.vy)}
+   if(b.vy>0&&b.y+7>=PY&&b.y-7<PY+PH&&Math.abs(b.x-pad.x)<pad.w/2+7){const h=Math.max(-1,Math.min(1,(b.x-pad.x)/(pad.w/2))),sp=Math.hypot(b.vx,b.vy),a=h*1.05;b.vx=Math.sin(a)*sp;b.vy=-Math.cos(a)*sp;b.y=PY-7}
+   for(const br of bricks){if(br.hp>0&&b.x+7>br.x&&b.x-7<br.x+br.w&&b.y+7>br.y&&b.y-7<br.y+br.h){if(ox+7<=br.x||ox-7>=br.x+br.w)b.vx=-b.vx;else b.vy=-b.vy;if(--br.hp<=0){score+=10;if(Math.random()<.15)pups.push({x:br.x+br.w/2,y:br.y,k:'WMS+'[Math.random()*4|0]})}else score+=5;hud();break}}}});
+ balls=balls.filter(b=>b.on||b.y<H+10);
+ pups.forEach(u=>u.y+=120*dt);
+ pups=pups.filter(u=>{if(u.y>PY-6&&u.y<PY+PH+8&&Math.abs(u.x-pad.x)<pad.w/2+10){if(u.k==='W')wideT=12;else if(u.k==='S')slowT=10;else if(u.k==='+')lives=Math.min(5,lives+1);else{const s=balls.find(b=>!b.on);if(s)[-.4,.4].forEach(a=>{const c=Math.cos(a),sn=Math.sin(a);balls.push({x:s.x,y:s.y,vx:s.vx*c-s.vy*sn,vy:s.vx*sn+s.vy*c})})}hud();return false}return u.y<H+20});
+ if(!balls.length){lives--;hud();if(lives<=0){st=2;if(score>best){best=score;localStorage.brk=best}hud();draw();return setTimeout(()=>modal('Game over',`Score: ${score} · Level ${lvl}`,'Play again',init),400)}balls=[{x:pad.x,y:PY-7,vx:0,vy:0,on:1}];wideT=slowT=0;pups=[]}
+ if(bricks.every(b=>b.hp<=0)){lvl++;score+=50;build();return}
+ draw();raf=requestAnimationFrame(loop)}
+function draw(){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#e8f0ff');g.addColorStop(1,'#fff');x.fillStyle=g;x.fillRect(0,0,W,H);
+ bricks.forEach(b=>{if(b.hp<=0)return;x.fillStyle=COLS[b.c%8];x.beginPath();x.roundRect(b.x,b.y,b.w,b.h,4);x.fill();if(b.hp>1){x.strokeStyle='#0a2a6b';x.lineWidth=3;x.stroke()}x.fillStyle='rgba(255,255,255,.35)';x.fillRect(b.x+3,b.y+2,b.w-6,4)});
+ pups.forEach(u=>{x.fillStyle='#ffd23f';x.beginPath();x.arc(u.x,u.y,11,0,7);x.fill();x.fillStyle='#0a2a6b';x.font='bold 13px system-ui';x.textAlign='center';x.fillText(u.k,u.x,u.y+4.5)});
+ x.fillStyle='#0a2a6b';x.beginPath();x.roundRect(pad.x-pad.w/2,PY,pad.w,PH,6);x.fill();x.fillStyle='#29c5f6';x.fillRect(pad.x-pad.w/2+6,PY+2,pad.w-12,3);
+ balls.forEach(b=>{x.fillStyle='#1e6bff';x.beginPath();x.arc(b.x,b.y,7,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(b.x-2,b.y-2,2.5,0,7);x.fill()});
+ x.fillStyle='rgba(10,42,107,.75)';x.font='bold 15px system-ui';x.textAlign='left';x.fillText('Level '+lvl,12,24);
+ if(balls.some(b=>b.on)){x.textAlign='center';x.font='bold 20px system-ui';x.fillText('Tap / Space to launch',W/2,H/2+60)}}
+function mv(e){const r=cv.getBoundingClientRect();pad.x=Math.max(pad.w/2,Math.min(W-pad.w/2,(e.clientX-r.left)/r.width*W));if(st!==1)draw()}
+cv.addEventListener('pointermove',mv);cv.addEventListener('pointerdown',e=>{e.preventDefault();mv(e);go()});
+addEventListener('keydown',e=>{const k=e.key.length>1?e.key:e.key.toLowerCase();K[k]=1;if(k===' '||k.startsWith('Arrow'))e.preventDefault();if(k===' ')go()});
+addEventListener('keyup',e=>{K[e.key.length>1?e.key:e.key.toLowerCase()]=0});
+$('new').onclick=()=>{init();$('new').blur()};init();
+</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-4G7JPGMPJH"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+gtag('js', new Date());
+gtag('config', 'G-4G7JPGMPJH', {
+  'send_page_view': true,
+  'anonymize_ip': true,
+  'allow_google_signals': false
+});
+</script></body></html>

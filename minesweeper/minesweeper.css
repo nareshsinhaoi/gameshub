@@ -1,0 +1,5 @@
+#board{display:grid;gap:2px;padding:6px;background:#bcd3ff;border-radius:14px;width:min(94vw,540px);box-shadow:var(--sh);user-select:none}
+.c{aspect-ratio:1;border:0;border-radius:4px;background:#fff;font-weight:800;font-size:clamp(11px,3.3vw,19px);padding:0;cursor:pointer;color:var(--b);box-shadow:inset 0 -3px 0 #c5d6f7;touch-action:manipulation}
+.c.o{background:#e8f0ff;box-shadow:none;cursor:default}.c.m{background:#ff8fa0}
+.n1{color:#1e6bff}.n2{color:#0f9d58}.n3{color:#e53950}.n4{color:#0a2a6b}.n5{color:#a8123c}.n6{color:#0a8c9c}.n7{color:#000}.n8{color:#666}
+#fl.on{background:var(--b);color:#fff}

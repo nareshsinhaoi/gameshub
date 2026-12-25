@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920" font-family="'Baloo 2','Mukta','Tiro Devanagari Hindi',Arial,sans-serif">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="18%" r="75%">
+      <stop offset="0%" stop-color="#3a1620"/>
+      <stop offset="55%" stop-color="#140a0d"/>
+      <stop offset="100%" stop-color="#070304"/>
+    </radialGradient>
+    <linearGradient id="goldText" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe9b0"/>
+      <stop offset="45%" stop-color="#f5c451"/>
+      <stop offset="100%" stop-color="#b9791a"/>
+    </linearGradient>
+    <linearGradient id="btnGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe07a"/>
+      <stop offset="55%" stop-color="#f5c451"/>
+      <stop offset="100%" stop-color="#d99a1f"/>
+    </linearGradient>
+    <linearGradient id="brick" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff8a4d"/>
+      <stop offset="18%" stop-color="#e8622a"/>
+      <stop offset="80%" stop-color="#c9471b"/>
+      <stop offset="100%" stop-color="#a8360f"/>
+    </linearGradient>
+    <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="12" stdDeviation="18" flood-color="#000" flood-opacity=".65"/>
+    </filter>
+    <filter id="goldGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="4" stdDeviation="14" flood-color="#f5c451" flood-opacity=".55"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1080" height="1920" fill="url(#bgGlow)"/>
+  <circle cx="540" cy="360" r="360" fill="#f5c451" opacity=".08"/>
+  <circle cx="540" cy="360" r="220" fill="#f5c451" opacity=".07"/>
+
+  <!-- Top badge -->
+  <g transform="translate(540 160)">
+    <rect x="-165" y="-48" width="330" height="96" rx="48" fill="#7a1f2b" stroke="#f5c451" stroke-opacity=".5" stroke-width="3"/>
+    <text x="0" y="14" text-anchor="middle" fill="#ffe7a8" font-size="34" font-weight="700" letter-spacing="2">आज तक • गेम्स</text>
+  </g>
+
+  <!-- Main title -->
+  <g filter="url(#goldGlow)">
+    <text x="540" y="510" text-anchor="middle" font-size="190" font-weight="400"
+          font-family="'Tiro Devanagari Hindi',serif" fill="url(#goldText)">अनारकली</text>
+  </g>
+  <text x="540" y="660" text-anchor="middle" font-size="82" font-weight="700" fill="#fff4e0">किसको मिली?</text>
+
+  <!-- Subtitle -->
+  <text x="540" y="770" text-anchor="middle" font-size="40" fill="#c9b49a">
+    शब्दों के सही ग्रुप बनाइए • 4 मौके • मुफ़्त खेल
+  </text>
+
+  <!-- Anarkali hero circle -->
+  <g transform="translate(540 1050)" filter="url(#softShadow)">
+    <circle r="260" fill="#241218" stroke="#f5c451" stroke-opacity=".55" stroke-width="6"/>
+    <circle r="235" fill="#3a1620"/>
+    <!-- stylized Anarkali face/veil -->
+    <ellipse cx="0" cy="-20" rx="115" ry="140" fill="#f2c9a0"/>
+    <path d="M-115 -30 Q0 -230 115 -30 Q90 -150 0 -170 Q-90 -150 -115 -30Z" fill="#7a1f2b"/>
+    <path d="M-115 -30 Q-150 80 -90 150" stroke="#f5c451" stroke-width="6" fill="none"/>
+    <path d="M115 -30 Q150 80 90 150" stroke="#f5c451" stroke-width="6" fill="none"/>
+    <!-- eyes -->
+    <ellipse cx="-42" cy="-15" rx="14" ry="8" fill="#2a1408"/>
+    <ellipse cx="42" cy="-15" rx="14" ry="8" fill="#2a1408"/>
+    <!-- smile -->
+    <path d="M-30 45 Q0 75 30 45" stroke="#a52a3a" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <!-- jewelry -->
+    <circle cx="0" cy="-155" r="20" fill="#f5c451"/>
+    <circle cx="0" cy="-155" r="9" fill="#ff5d6c"/>
+    <path d="M-80 120 Q0 190 80 120" stroke="#f5c451" stroke-width="10" fill="none"/>
+  </g>
+
+  <!-- Brick preview strip -->
+  <g transform="translate(90 1390)" filter="url(#softShadow)">
+    <rect x="0" y="0" width="900" height="170" rx="24" fill="#1a0b0d" stroke="#f5c451" stroke-opacity=".25" stroke-width="3"/>
+    <!-- row 1: 4 bricks -->
+    <g transform="translate(22 22)">
+      <rect width="206" height="60" rx="10" fill="url(#brick)" stroke="#7c2808" stroke-width="2"/>
+      <text x="103" y="40" text-anchor="middle" fill="#fff" font-size="26" font-weight="800">कोहरा</text>
+      <rect x="220" width="206" height="60" rx="10" fill="url(#brick)" stroke="#7c2808" stroke-width="2"/>
+      <text x="323" y="40" text-anchor="middle" fill="#fff" font-size="26" font-weight="800">बादल</text>
+      <rect x="440" width="206" height="60" rx="10" fill="url(#brick)" stroke="#7c2808" stroke-width="2"/>
+      <text x="543" y="40" text-anchor="middle" fill="#fff" font-size="26" font-weight="800">बारिश</text>
+      <rect x="660" width="206" height="60" rx="10" fill="url(#brick)" stroke="#7c2808" stroke-width="2"/>
+      <text x="763" y="40" text-anchor="middle" fill="#fff" font-size="26" font-weight="800">धूप</text>
+    </g>
+    <!-- row 2 offset: 2 bricks -->
+    <g transform="translate(130 92)">
+      <rect width="206" height="60" rx="10" fill="url(#brick)" stroke="#7c2808" stroke-width="2"/>
+      <text x="103" y="40" text-anchor="middle" fill="#fff" font-size="26" font-weight="800">स्क्रीन</text>
+      <rect x="220" width="206" height="60" rx="10" fill="url(#brick)" stroke="#7c2808" stroke-width="2"/>
+      <text x="323" y="40" text-anchor="middle" fill="#fff" font-size="26" font-weight="800">कैमरा</text>
+    </g>
+  </g>
+
+  <!-- CTA button -->
+  <g transform="translate(540 1670)" filter="url(#softShadow)">
+    <rect x="-330" y="-62" width="660" height="124" rx="62" fill="url(#btnGold)"/>
+    <text x="0" y="12" text-anchor="middle" fill="#2a1408" font-size="56" font-weight="800" letter-spacing="4">अभी खेलें ▶</text>
+  </g>
+
+  <!-- Footer -->
+  <text x="540" y="1830" text-anchor="middle" fill="#c9b49a" font-size="34">
+    epaper.aajtak.in/games
+  </text>
+  <text x="540" y="1882" text-anchor="middle" fill="#8a7460" font-size="26">
+    मुफ़्त • मोबाइल पर • कोई डाउनलोड नहीं
+  </text>
+</svg>

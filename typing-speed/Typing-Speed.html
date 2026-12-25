@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Typing Speed Test · BlueWhite</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, 'Segoe UI', Roboto, sans-serif; }
+    body {
+      background: linear-gradient(145deg, #eef5ff 0%, #ffffff 100%);
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem;
+    }
+    .game-card {
+      background: #fff; width: 100%; max-width: 780px; border-radius: 2.5rem;
+      box-shadow: 0 18px 35px -12px rgba(0,70,150,0.25), 0 0 0 1px rgba(0,112,243,0.08);
+      padding: 2.2rem 2rem 2rem;
+    }
+    h1 {
+      color: #0a3d7a; font-size: 2rem; font-weight: 600; display: flex; align-items: center;
+      gap: 0.75rem; margin-bottom: 1.5rem; border-bottom: 4px solid #cde3ff; padding-bottom: 1rem;
+    }
+    h1::before { content: "⌨️"; font-size: 2rem; }
+
+    .lang-switch { display: flex; gap: 0.6rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .lang-btn {
+      background: #fff; border: 2px solid #b8d4ff; border-radius: 2rem; padding: 0.5rem 1.4rem;
+      font-weight: 600; color: #113a66; cursor: pointer; transition: 0.15s;
+    }
+    .lang-btn.active { background: #0a3d7a; color: #fff; border-color: #0a3d7a; }
+    .lang-btn:hover:not(.active) { background: #e1efff; }
+
+    .stats { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+    .stat {
+      background: #f0f7ff; border-radius: 1.5rem; padding: 0.8rem 1.4rem; flex: 1; min-width: 100px;
+      text-align: center; border-left: 5px solid #1a6ec4;
+    }
+    .stat .label { font-size: 0.75rem; color: #4a6f9a; text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat .value { font-size: 1.6rem; font-weight: 700; color: #0a3d7a; }
+
+    .text-display {
+      background: #f0f7ff; padding: 1.5rem 1.8rem; border-radius: 2rem; border-left: 8px solid #1a6ec4;
+      font-size: 1.3rem; line-height: 1.7; color: #0a2a4a; margin-bottom: 1.2rem;
+      word-break: break-word; user-select: none; box-shadow: inset 0 2px 6px rgba(255,255,255,0.9);
+    }
+    .text-display .char.correct { color: #1e7a3c; }
+    .text-display .char.wrong { color: #c23b3b; background: #ffe0e0; border-radius: 3px; }
+    .text-display .char.current { background: #cde3ff; border-radius: 3px; }
+
+    textarea {
+      width: 100%; min-height: 110px; border: 2px solid #b8d4ff; border-radius: 1.5rem;
+      padding: 1rem 1.2rem; font-size: 1.1rem; color: #113a66; resize: vertical;
+      outline: none; transition: 0.15s; background: #fff;
+    }
+    textarea:focus { border-color: #1a6ec4; box-shadow: 0 0 0 4px rgba(26,110,196,0.12); }
+    textarea:disabled { background: #f5f9ff; opacity: 0.7; }
+
+    .actions { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-top: 1.2rem; }
+    .btn {
+      background: #0a3d7a; color: #fff; border: none; font-weight: 600; padding: 0.85rem 2rem;
+      border-radius: 2.5rem; font-size: 1rem; cursor: pointer; transition: 0.15s;
+      box-shadow: 0 8px 18px -6px #0a3d7a70; border: 1px solid #256bb0;
+    }
+    .btn:hover { background: #1a5cad; transform: translateY(-2px); }
+    .btn:disabled { opacity: 0.5; pointer-events: none; background: #6d8eb0; }
+    .btn.secondary { background: #fff; color: #0a3d7a; border: 2px solid #b8d4ff; box-shadow: none; }
+    .btn.secondary:hover { background: #e1efff; }
+
+    .result-box {
+      margin-top: 1.2rem; background: #e7f0fd; border-radius: 1.5rem; padding: 1.2rem 1.5rem;
+      display: none; text-align: center;
+    }
+    .result-box.show { display: block; }
+    .result-box h3 { color: #0a3d7a; margin-bottom: 0.5rem; }
+    .result-box p { color: #1e4e7a; font-size: 1.1rem; }
+
+    @media (max-width: 600px) {
+      .game-card { padding: 1.5rem 1.2rem; border-radius: 2rem; }
+      h1 { font-size: 1.6rem; }
+      .text-display { font-size: 1.1rem; padding: 1.2rem; }
+      .stat .value { font-size: 1.3rem; }
+      .btn { flex: 1; text-align: center; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-card">
+    <h1>Typing Speed Test</h1>
+
+    <div class="lang-switch">
+      <button class="lang-btn active" data-lang="en">English</button>
+      <button class="lang-btn" data-lang="hi">हिंदी</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="label">WPM</div><div class="value" id="wpm">0</div></div>
+      <div class="stat"><div class="label">Accuracy</div><div class="value" id="accuracy">100%</div></div>
+      <div class="stat"><div class="label">Time</div><div class="value" id="timer">0s</div></div>
+    </div>
+
+    <div class="text-display" id="textDisplay"></div>
+
+    <textarea id="userInput" placeholder="Start typing here..." disabled></textarea>
+
+    <div class="actions">
+      <button class="btn" id="startBtn">▶️ Start Test</button>
+      <button class="btn secondary" id="resetBtn">🔄 Reset</button>
+    </div>
+
+    <div class="result-box" id="resultBox">
+      <h3>✅ Test Complete!</h3>
+      <p id="resultText"></p>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const texts = {
+        en: [
+          "The quick brown fox jumps over the lazy dog while the sun sets behind the mountains.",
+          "Technology has transformed the way we communicate, learn, and work in the modern world.",
+          "Reading books daily improves vocabulary, strengthens focus, and expands your imagination.",
+          "Success is not final, failure is not fatal, it is the courage to continue that counts."
+        ],
+        hi: [
+          "भारत एक विशाल देश है जहाँ अनेक भाषाएँ और संस्कृतियाँ मिलकर एकता का निर्माण करती हैं।",
+          "शिक्षा मनुष्य के जीवन को दिशा देती है और उसे सही और गलत में अंतर सिखाती है।",
+          "समय सबसे मूल्यवान धन है, जो बीत गया वह कभी वापस नहीं आता।",
+          "प्रकृति हमें सिखाती है कि धैर्य और संतुलन के साथ जीवन में आगे बढ़ना चाहिए।"
+        ]
+      };
+
+      const langBtns = document.querySelectorAll('.lang-btn');
+      const textDisplay = document.getElementById('textDisplay');
+      const userInput = document.getElementById('userInput');
+      const startBtn = document.getElementById('startBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const wpmEl = document.getElementById('wpm');
+      const accuracyEl = document.getElementById('accuracy');
+      const timerEl = document.getElementById('timer');
+      const resultBox = document.getElementById('resultBox');
+      const resultText = document.getElementById('resultText');
+
+      let currentLang = 'en';
+      let targetText = '';
+      let startTime = null;
+      let timerInterval = null;
+      let isActive = false;
+      let charSpans = [];
+
+      function pickText() {
+        const arr = texts[currentLang];
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function renderText() {
+        textDisplay.innerHTML = '';
+        charSpans = [];
+        targetText.split('').forEach((ch, i) => {
+          const span = document.createElement('span');
+          span.className = 'char';
+          span.textContent = ch === ' ' ? '\u00A0' : ch;
+          textDisplay.appendChild(span);
+          charSpans.push(span);
+        });
+        if (charSpans.length > 0) charSpans[0].classList.add('current');
+      }
+
+      function updateCharStates() {
+        const typed = userInput.value;
+        let correctCount = 0;
+        charSpans.forEach((span, i) => {
+          span.classList.remove('correct', 'wrong', 'current');
+          if (i < typed.length) {
+            if (typed[i] === targetText[i]) {
+              span.classList.add('correct');
+              correctCount++;
+            } else {
+              span.classList.add('wrong');
+            }
+          } else if (i === typed.length) {
+            span.classList.add('current');
+          }
+        });
+        return correctCount;
+      }
+
+      function updateStats() {
+        const typed = userInput.value;
+        const correctCount = updateCharStates();
+        const totalTyped = typed.length;
+        const accuracy = totalTyped === 0 ? 100 : Math.round((correctCount / totalTyped) * 100);
+        accuracyEl.textContent = accuracy + '%';
+
+        if (startTime) {
+          const elapsed = (Date.now() - startTime) / 1000;
+          timerEl.textContent = Math.floor(elapsed) + 's';
+          const wordsTyped = typed.trim() === '' ? 0 : typed.trim().split(/\s+/).length;
+          const wpm = elapsed > 0 ? Math.round((wordsTyped / elapsed) * 60) : 0;
+          wpmEl.textContent = wpm;
+        }
+
+        // Auto-finish when full text typed
+        if (typed.length >= targetText.length) {
+          finishTest();
+        }
+      }
+
+      function finishTest() {
+        if (!isActive) return;
+        isActive = false;
+        clearInterval(timerInterval);
+        userInput.disabled = true;
+        startBtn.disabled = false;
+        startBtn.textContent = '▶️ Start Test';
+
+        const typed = userInput.value;
+        const elapsed = startTime ? (Date.now() - startTime) / 1000 : 0;
+        const wordsTyped = typed.trim() === '' ? 0 : typed.trim().split(/\s+/).length;
+        const wpm = elapsed > 0 ? Math.round((wordsTyped / elapsed) * 60) : 0;
+
+        let correctCount = 0;
+        for (let i = 0; i < Math.min(typed.length, targetText.length); i++) {
+          if (typed[i] === targetText[i]) correctCount++;
+        }
+        const accuracy = typed.length === 0 ? 0 : Math.round((correctCount / typed.length) * 100);
+
+        resultBox.classList.add('show');
+        resultText.textContent = `You typed at ${wpm} WPM with ${accuracy}% accuracy in ${Math.floor(elapsed)} seconds.`;
+      }
+
+      function startTest() {
+        targetText = pickText();
+        renderText();
+        userInput.value = '';
+        userInput.disabled = false;
+        userInput.focus();
+        resultBox.classList.remove('show');
+        wpmEl.textContent = '0';
+        accuracyEl.textContent = '100%';
+        timerEl.textContent = '0s';
+        startTime = Date.now();
+        isActive = true;
+        startBtn.disabled = true;
+        startBtn.textContent = '⏳ Typing...';
+
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+          if (!isActive) return;
+          const elapsed = (Date.now() - startTime) / 1000;
+          timerEl.textContent = Math.floor(elapsed) + 's';
+        }, 250);
+      }
+
+      function resetTest() {
+        isActive = false;
+        clearInterval(timerInterval);
+        startTime = null;
+        userInput.value = '';
+        userInput.disabled = true;
+        startBtn.disabled = false;
+        startBtn.textContent = '▶️ Start Test';
+        wpmEl.textContent = '0';
+        accuracyEl.textContent = '100%';
+        timerEl.textContent = '0s';
+        resultBox.classList.remove('show');
+        targetText = pickText();
+        renderText();
+      }
+
+      langBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          langBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentLang = btn.dataset.lang;
+          resetTest();
+        });
+      });
+
+      userInput.addEventListener('input', updateStats);
+      startBtn.addEventListener('click', startTest);
+      resetBtn.addEventListener('click', resetTest);
+
+      // Initial
+      resetTest();
+    })();
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4G7JPGMPJH"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+gtag('js', new Date());
+gtag('config', 'G-4G7JPGMPJH', {
+  'send_page_view': true,
+  'anonymize_ip': true,
+  'allow_google_signals': false
+});
+</script>
+
+
+</body>
+</html>

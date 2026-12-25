@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connect 4 – Play Games</title><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="connect4.css"></head><body><header class="bar"><a href="../index.html">← Games</a><h1>Connect 4</h1><button class="btn alt sm" id="new">New</button></header><main><div class="stat" style="width:100%"><b id="st"></b></div><div class="row"><select id="md"><option value="1">vs Computer</option><option value="0">2 Players</option></select></div><div id="board"></div><p class="hint">Drop discs and connect four in a row — across, down or diagonally.</p></main><div class="modal" id="modal"><div><h2 id="mt"></h2><p id="mp"></p><button class="btn" id="mb">Play again</button></div></div><script>
+const $=i=>document.getElementById(i);
+function modal(t,p,l,cb){$('mt').textContent=t;$('mp').textContent=p;$('mb').textContent=l;$('modal').classList.add('show');$('mb').onclick=()=>{$('modal').classList.remove('show');cb()}}
+const B=$('board');let g,turn,over;
+function init(){g=Array.from({length:6},()=>Array(7).fill(0));turn=1;over=false;B.innerHTML='';for(let i=0;i<42;i++){const b=document.createElement('button');b.className='h';b.onclick=()=>{if($('md').value==='1'&&turn===2)return;play(i%7)};B.appendChild(b)}draw();st()}
+function draw(w=[]){g.flat().forEach((v,i)=>{B.children[i].className='h'+(v?' p'+v:'')+(w.some(([r,c])=>r*7+c===i)?' w':'')})}
+function st(t){$('st').textContent=t||($('md').value==='1'?(turn===1?'Your turn 🟡':'Computer is thinking… 🔴'):`Player ${turn}'s turn ${turn===1?'🟡':'🔴'}`)}
+function drop(c,p){for(let r=5;r>=0;r--)if(!g[r][c]){g[r][c]=p;return r}return -1}
+function line(r,c,p){for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]]){const a=[[r,c]];for(const s of[1,-1]){let i=r+dr*s,j=c+dc*s;while(g[i]&&g[i][j]===p){a.push([i,j]);i+=dr*s;j+=dc*s}}if(a.length>=4)return a}return null}
+function play(c){if(over||g[0][c])return;const r=drop(c,turn),w=line(r,c,turn);draw(w||[]);
+ if(w){over=true;const cpu=$('md').value==='1';st('');return setTimeout(()=>modal(cpu?(turn===1?'You win! 🎉':'Computer wins 🤖'):`Player ${turn} wins! 🎉`,'Nice game.','Play again',init),700)}
+ if(g[0].every(Boolean)){over=true;return modal('It\'s a draw','Board is full.','Play again',init)}
+ turn=3-turn;st();if($('md').value==='1'&&turn===2)setTimeout(ai,550)}
+function ai(){const cols=[0,1,2,3,4,5,6].filter(c=>!g[0][c]);
+ const test=(c,p)=>{const r=drop(c,p),w=!!line(r,c,p);g[r][c]=0;return w};
+ let pick=cols.find(c=>test(c,2));if(pick===undefined)pick=cols.find(c=>test(c,1));
+ if(pick===undefined){const safe=cols.filter(c=>{const r=drop(c,2);let bad=false;if(r>0){g[r-1][c]=1;bad=!!line(r-1,c,1);g[r-1][c]=0}g[r][c]=0;return!bad});
+  const pool=safe.length?safe:cols;pool.sort((a,b)=>Math.abs(a-3)-Math.abs(b-3)+(Math.random()-.5)*2.5);pick=pool[0]}
+ play(pick)}
+$('md').onchange=init;
+$('new').onclick=()=>{init();$('new').blur()};init();
+</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-4G7JPGMPJH"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+gtag('js', new Date());
+gtag('config', 'G-4G7JPGMPJH', {
+  'send_page_view': true,
+  'anonymize_ip': true,
+  'allow_google_signals': false
+});
+</script></body></html>

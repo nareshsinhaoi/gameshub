@@ -1,0 +1,38 @@
+# GameHub
+> Play 20+ free online games instantly in your browser. No download, no signup.
+
+GameHub is a free browser-based gaming portal featuring classic and casual games including Wordle, Sudoku, Snake, Tetris, Minesweeper, Tic-Tac-Toe, Hill Climb, Cricket, Space Shooter, and more. All games are playable instantly on desktop and mobile.
+
+## Main Pages
+- [Home](https://gamehub.modulelabs.in/): Game portal homepage with search and full game list
+- [Contact](https://gamehub.modulelabs.in/contact.html): Contact form and support email
+- [Feedback](https://gamehub.modulelabs.in/feedback.html): Share feedback, bug reports, and game suggestions
+- [Privacy Policy](https://gamehub.modulelabs.in/privacy-policy.html): Data collection and privacy practices
+- [Terms of Service](https://gamehub.modulelabs.in/terms-of-service.html): Rules and conditions for using the site
+
+## Games
+- [Anarkali Kisko Mili](https://gamehub.modulelabs.in/anarkali-kisko-mili/anarkali-kisko-mili-game-v2.html): Fun Bollywood game
+- [Block Puzzle](https://gamehub.modulelabs.in/block-puzzle/block-puzzle-blast-premium.html): Fit the blocks, clear lines
+- [Daily GK Quiz](https://gamehub.modulelabs.in/daily-gk-quiz/Daily-GK-Quiz.html): Test your general knowledge
+- [Guess the Picture](https://gamehub.modulelabs.in/guess-the-picture/Guess-the-Picture.html): Can you name it?
+- [Hill Climb](https://gamehub.modulelabs.in/hill-climb/hill-climb-ds-premimum-v3.html): Race uphill, collect gems
+- [Speed](https://gamehub.modulelabs.in/speed/SPEED.html): React fast and score high
+- [Sudoku](https://gamehub.modulelabs.in/sudoku/sudoku-ds-premimum-v2.html): Classic number puzzle
+- [Tic-Tac-Toe](https://gamehub.modulelabs.in/tic-tac-toe/tic-tac-toe-ds-premimum-v1.html): X vs O, three in a row
+- [Typing Speed](https://gamehub.modulelabs.in/typing-speed/Typing-Speed.html): Check your WPM
+- [Word Search](https://gamehub.modulelabs.in/word-search/Word-Search.html): Find the hidden words
+- [Wordle](https://gamehub.modulelabs.in/wordle/Wordle-ds-premimum-v4.html): Guess the word in 6 tries
+- [Snake](https://gamehub.modulelabs.in/snake/snake.html): Eat, grow, survive
+- [Minesweeper](https://gamehub.modulelabs.in/minesweeper/minesweeper.html): Clear the field
+- [Memory Match](https://gamehub.modulelabs.in/memory/memory.html): Find all pairs
+- [Connect 4](https://gamehub.modulelabs.in/connect4/connect4.html): Beat the computer
+- [Hangman](https://gamehub.modulelabs.in/hangman/hangman.html): Guess the word
+- [Endless Runner](https://gamehub.modulelabs.in/runner/runner.html): Jump & slide
+- [Flappy Bird](https://gamehub.modulelabs.in/flappy/flappy.html): Tap to fly
+- [Brick Breaker](https://gamehub.modulelabs.in/brickbreaker/brickbreaker.html): Paddle, ball, power-ups
+- [Space Shooter](https://gamehub.modulelabs.in/spaceshooter/spaceshooter.html): Blast the invaders
+- [Tetris](https://gamehub.modulelabs.in/tetris/tetris.html): Stack & clear lines
+- [Cricket](https://gamehub.modulelabs.in/cricket/cricket.html): Time your shot
+
+## Optional
+- [More Games](https://gamehub.modulelabs.in/games/): Browse the full collection

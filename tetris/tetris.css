@@ -1,0 +1,4 @@
+.wrap{display:flex;gap:12px;align-items:flex-start;justify-content:center;width:100%}
+#cv{width:min(58vw,300px,calc((100vh - 300px)*.5))}
+.side{display:flex;flex-direction:column;gap:10px;width:min(26vw,110px)}
+#nx{width:100%;height:auto;background:#fff;border-radius:12px;box-shadow:var(--sh)}

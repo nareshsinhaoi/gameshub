@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>War — GameHub</title>
+<meta name="description" content="Play the card game War free online. Flip cards, win battles, take the deck. Instant play.">
+<meta name="theme-color" content="#0a0000">
+<link rel="canonical" href="https://gamehub.modulelabs.in/war/war.html">
+<style>
+:root{--bg:#080000;--panel:#1a0808;--red:#ff2d2d;--yellow:#ffd400;--orange:#ff6a00;--text:#fff4e8;--muted:#c9a39a;--line:rgba(255,45,45,.28);--r:14px;--green:#0c6b2a;--green2:#0a4f1f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100vh}
+body{background:radial-gradient(900px 500px at 12% -10%,rgba(255,45,45,.3),transparent 60%),radial-gradient(900px 500px at 88% 0%,rgba(255,212,0,.16),transparent 55%),linear-gradient(180deg,#080000,#120404 45%,#080000);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5;overflow-x:hidden}
+a{color:var(--yellow)}
+header{position:relative;z-index:1;text-align:center;padding:14px 16px 8px;border-bottom:1px solid var(--line)}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--yellow);text-decoration:none;font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px}
+header h1{margin:0;font-size:clamp(20px,5vw,32px);font-weight:900;letter-spacing:-.5px;text-transform:uppercase;background:linear-gradient(90deg,#ff2d2d,#ff6a00,#ffd400);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 18px rgba(255,45,45,.45))}
+main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:14px 12px 40px}
+.scoreboard{display:flex;gap:10px;justify-content:center;margin-bottom:12px}
+.score{flex:1;max-width:170px;background:rgba(26,8,8,.85);border:1px solid var(--line);border-radius:14px;padding:8px 10px;text-align:center}
+.score span{display:block;font-size:10px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+.score b{display:block;font-size:22px;font-weight:900;color:var(--yellow);text-shadow:0 0 12px rgba(255,212,0,.4)}
+.table{background:radial-gradient(circle at 50% 20%,#14803a 0%,var(--green) 45%,var(--green2) 100%);border:6px solid #3a1f0f;border-radius:20px;padding:20px 14px;box-shadow:0 18px 44px rgba(0,0,0,.6),inset 0 0 60px rgba(0,0,0,.45)}
+.battle{display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap}
+.slot{width:100px;height:144px;border-radius:10px;border:1.5px dashed rgba(255,212,0,.35);display:flex;align-items:center;justify-content:center;position:relative}
+.slot.occupied{border-style:solid;border-color:transparent}
+.slot .card{position:absolute;inset:0;width:100%;height:100%}
+.card{border-radius:10px;background:#fff;color:#111;box-shadow:0 8px 18px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.15);display:flex;flex-direction:column;justify-content:space-between;padding:6px 7px;font-weight:800;animation:deal .3s cubic-bezier(.2,.8,.3,1) both}
+@keyframes deal{from{opacity:0;transform:translateY(-16px) rotate(-6deg) scale(.9)}to{opacity:1;transform:none}}
+.card.red{color:#d40000}
+.card.black{color:#111}
+.card .corner{display:flex;flex-direction:column;align-items:center;line-height:1;font-size:13px}
+.card .corner.bottom{transform:rotate(180deg)}
+.card .center-suit{position:absolute;inset:0;display:grid;place-items:center;font-size:38px}
+.msg{margin:14px auto 0;text-align:center;padding:10px 16px;border-radius:12px;background:rgba(0,0,0,.45);border:1px solid rgba(255,212,0,.25);font-size:14px;font-weight:700;max-width:520px;min-height:42px;display:flex;align-items:center;justify-content:center}
+.msg.win{border-color:rgba(57,255,20,.6);color:#9dff8a}
+.msg.lose{border-color:rgba(255,45,45,.6);color:#ff8a8a}
+.actions{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;border:none;border-radius:999px;background:linear-gradient(90deg,var(--yellow),var(--orange));color:#1a0000;font-weight:900;font-size:13px;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer;box-shadow:0 0 20px rgba(255,212,0,.45),0 3px 0 #b36b00;transition:transform .12s,box-shadow .12s,filter .18s;font-family:inherit}
+.btn:hover{filter:brightness(1.08);box-shadow:0 0 28px rgba(255,212,0,.7),0 5px 0 #b36b00}
+.btn:active{transform:translateY(2px)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:rgba(26,8,8,.9);color:var(--yellow);border:1.5px solid var(--line);box-shadow:none}
+footer{text-align:center;padding:14px 16px 22px;color:#9a6f66;font-size:12px}
+footer a{color:var(--muted);text-decoration:none;margin:0 6px}
+footer a:hover{color:var(--yellow)}
+@media(max-width:520px){.slot{width:78px;height:112px}.card .center-suit{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../index.html">← Back to Games</a>
+  <h1>War</h1>
+</header>
+<main>
+  <div class="scoreboard">
+    <div class="score"><span>Your Cards</span><b id="p1Count">0</b></div>
+    <div class="score"><span>CPU Cards</span><b id="p2Count">0</b></div>
+  </div>
+
+  <div class="table">
+    <div class="battle">
+      <div class="slot" id="playerSlot"></div>
+      <div class="slot" id="cpuSlot"></div>
+    </div>
+  </div>
+
+  <div class="msg" id="msg" role="status" aria-live="polite">Click "Flip" to battle!</div>
+
+  <div class="actions">
+    <button class="btn" id="flipBtn" type="button">🃏 Flip</button>
+    <button class="btn ghost" id="resetBtn" type="button">🔄 New Game</button>
+  </div>
+</main>
+<footer>© <span id="y"></span> GameHub · <a href="/">Home</a> · <a href="feedback.html">Feedback</a></footer>
+
+<script>
+(function(){
+  'use strict';
+  document.getElementById('y').textContent = new Date().getFullYear();
+
+  const SUITS = [{s:'♠',c:'black'},{s:'♥',c:'red'},{s:'♦',c:'red'},{s:'♣',c:'black'}];
+  const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+
+  const playerSlot = document.getElementById('playerSlot');
+  const cpuSlot = document.getElementById('cpuSlot');
+  const msgEl = document.getElementById('msg');
+  const flipBtn = document.getElementById('flipBtn');
+  const p1Count = document.getElementById('p1Count');
+  const p2Count = document.getElementById('p2Count');
+
+  let playerDeck = [], cpuDeck = [], gameOver = false, busy = false;
+
+  function shuffle(a){
+    for(let i = a.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function buildDeck(){
+    const d = [];
+    SUITS.forEach(function(suit){
+      RANKS.forEach(function(rank){ d.push({rank, suit:suit.s, color:suit.c}); });
+    });
+    return shuffle(d);
+  }
+
+  function rankValue(r){ return RANKS.indexOf(r) + 1; }
+
+  function cardHTML(card){
+    return '<div class="card ' + card.color + '">' +
+      '<div class="corner"><span>' + card.rank + '</span><span>' + card.suit + '</span></div>' +
+      '<div class="center-suit">' + card.suit + '</div>' +
+      '<div class="corner bottom"><span>' + card.rank + '</span><span>' + card.suit + '</span></div>' +
+      '</div>';
+  }
+
+  function setMsg(t, cls){
+    msgEl.textContent = t;
+    msgEl.className = 'msg' + (cls ? ' ' + cls : '');
+  }
+
+  function updateCounts(){
+    p1Count.textContent = playerDeck.length;
+    p2Count.textContent = cpuDeck.length;
+  }
+
+  function newGame(){
+    const deck = buildDeck();
+    playerDeck = deck.slice(0, 26);
+    cpuDeck = deck.slice(26);
+    gameOver = false;
+    busy = false;
+    playerSlot.innerHTML = '';
+    cpuSlot.innerHTML = '';
+    playerSlot.classList.remove('occupied');
+    cpuSlot.classList.remove('occupied');
+    flipBtn.disabled = false;
+    flipBtn.textContent = '🃏 Flip';
+    updateCounts();
+    setMsg('Click "Flip" to battle!');
+  }
+
+  function flip(){
+    if(gameOver || busy) return;
+    if(playerDeck.length === 0 || cpuDeck.length === 0){
+      endGame();
+      return;
+    }
+    busy = true;
+    flipBtn.disabled = true;
+
+    const p = playerDeck.pop();
+    const c = cpuDeck.pop();
+
+    playerSlot.innerHTML = cardHTML(p);
+    cpuSlot.innerHTML = cardHTML(c);
+    playerSlot.classList.add('occupied');
+    cpuSlot.classList.add('occupied');
+
+    const pv = rankValue(p.rank), cv = rankValue(c.rank);
+
+    setTimeout(function(){
+      if(pv > cv){
+        playerDeck.unshift(c, p);
+        setMsg('You win the battle! ' + p.rank + ' beats ' + c.rank, 'win');
+      } else if(pv < cv){
+        cpuDeck.unshift(p, c);
+        setMsg('CPU wins the battle! ' + c.rank + ' beats ' + p.rank, 'lose');
+      } else {
+        setMsg('War! Equal ranks — both cards return to your decks.', '');
+        playerDeck.unshift(p);
+        cpuDeck.unshift(c);
+      }
+      updateCounts();
+      busy = false;
+      if(playerDeck.length === 0 || cpuDeck.length === 0){
+        endGame();
+      } else {
+        flipBtn.disabled = false;
+      }
+    }, 700);
+  }
+
+  function endGame(){
+    gameOver = true;
+    flipBtn.disabled = true;
+    if(playerDeck.length > cpuDeck.length){
+      setMsg('🏆 You win the war! ' + playerDeck.length + ' cards vs ' + cpuDeck.length, 'win');
+    } else if(cpuDeck.length > playerDeck.length){
+      setMsg('CPU wins the war. ' + cpuDeck.length + ' cards vs ' + playerDeck.length, 'lose');
+    } else {
+      setMsg('Tie game!');
+    }
+    flipBtn.textContent = 'Play Again';
+    flipBtn.disabled = false;
+    flipBtn.onclick = function(){ flipBtn.onclick = flip; newGame(); };
+  }
+
+  flipBtn.addEventListener('click', flip);
+  document.getElementById('resetBtn').addEventListener('click', newGame);
+
+  newGame();
+})();
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4G7JPGMPJH"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+gtag('js', new Date());
+gtag('config', 'G-4G7JPGMPJH', {
+  'send_page_view': true,
+  'anonymize_ip': true,
+  'allow_google_signals': false
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Memory Match – Play Games</title><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="memory.css"></head><body><header class="bar"><a href="../index.html">← Games</a><h1>Memory Match</h1><button class="btn alt sm" id="new">New</button></header><main><div class="stats"><div class="stat"><small>MOVES</small><b id="mv">0</b></div><div class="stat"><small>TIME</small><b id="tm">0</b></div><div class="stat"><small>BEST MOVES</small><b id="bs">–</b></div></div><div id="board"></div><p class="hint">Flip two cards at a time and find all 8 matching pairs.</p></main><div class="modal" id="modal"><div><h2 id="mt"></h2><p id="mp"></p><button class="btn" id="mb">Play again</button></div></div><script>
+const $=i=>document.getElementById(i);
+function modal(t,p,l,cb){$('mt').textContent=t;$('mp').textContent=p;$('mb').textContent=l;$('modal').classList.add('show');$('mb').onclick=()=>{$('modal').classList.remove('show');cb()}}
+const E=['🏏','🥭','🐘','🚂','🪁','🌶️','🛺','☕'],B=$('board');let first,lock,moves,t,tm,matched,best=+localStorage.mem||0;
+function init(){const d=[...E,...E].sort(()=>Math.random()-.5);moves=matched=t=0;clearInterval(tm);tm=0;first=null;lock=false;
+ $('mv').textContent=0;$('tm').textContent=0;$('bs').textContent=best||'–';
+ B.innerHTML=d.map(e=>`<button class="card" data-e="${e}"><div class="in"><div class="bk">?</div><div class="fa">${e}</div></div></button>`).join('')}
+B.onclick=e=>{const c=e.target.closest('.card');if(!c||lock||c===first||c.classList.contains('f'))return;
+ if(!tm)tm=setInterval(()=>$('tm').textContent=++t,1000);c.classList.add('f');
+ if(!first){first=c;return}
+ $('mv').textContent=++moves;
+ if(first.dataset.e===c.dataset.e){first.classList.add('m');c.classList.add('m');first=null;if(++matched===8)win()}
+ else{lock=true;setTimeout(()=>{first.classList.remove('f');c.classList.remove('f');first=null;lock=false},800)}};
+function win(){clearInterval(tm);if(!best||moves<best){best=moves;localStorage.mem=best}$('bs').textContent=best;setTimeout(()=>modal('All pairs found! 🎉',`${moves} moves in ${t}s`,'Play again',init),500)}
+$('new').onclick=()=>{init();$('new').blur()};init();
+</script>  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4G7JPGMPJH"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+gtag('js', new Date());
+gtag('config', 'G-4G7JPGMPJH', {
+  'send_page_view': true,
+  'anonymize_ip': true,
+  'allow_google_signals': false
+});
+</script>
+</body></html>

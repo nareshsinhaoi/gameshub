@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hangman – Play Games</title><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="hangman.css"></head><body><header class="bar"><a href="../index.html">← Games</a><h1>Hangman</h1><button class="btn alt sm" id="new">New</button></header><main><div class="stats"><div class="stat"><small>STREAK</small><b id="sc">0</b></div><div class="stat"><small>BEST STREAK</small><b id="bs">0</b></div><div class="stat"><small>LIVES</small><b id="lv">0</b></div></div><select id="cat"></select><svg id="gal" viewBox="0 0 200 190"><g stroke="#0a2a6b" stroke-width="5" stroke-linecap="round" fill="none"><path d="M20 180H120M60 180V15H140V40"/></g><g class="p" stroke="#1e6bff" stroke-width="5" stroke-linecap="round" fill="none"><circle cx="140" cy="58" r="18"/><path d="M140 76V125"/><path d="M140 88L117 112"/><path d="M140 88L163 112"/><path d="M140 125L120 158"/><path d="M140 125L160 158"/></g></svg><div id="wd"></div><div id="kb"></div><p class="hint">Guess the word before the drawing is complete. Use your keyboard or tap letters.</p></main><div class="modal" id="modal"><div><h2 id="mt"></h2><p id="mp"></p><button class="btn" id="mb">Play again</button></div></div><script>
+const $=i=>document.getElementById(i);
+function modal(t,p,l,cb){$('mt').textContent=t;$('mp').textContent=p;$('mb').textContent=l;$('modal').classList.add('show');$('mb').onclick=()=>{$('modal').classList.remove('show');cb()}}
+const WD={'Indian Cities':['MUMBAI','DELHI','JAIPUR','KOLKATA','CHENNAI','LUCKNOW','BHOPAL','PATNA','SURAT','KOCHI','AGRA','PUNE','UDAIPUR','VARANASI'],'Food':['SAMOSA','BIRYANI','PANEER','JALEBI','PARATHA','DOSA','RASGULLA','KACHORI','LASSI','CHAPATI','IDLI','PAKORA','CHOLE','KHICHDI'],'Cricket':['WICKET','BOWLER','BATSMAN','YORKER','SIXER','STUMPS','INNINGS','CAPTAIN','BOUNDARY','SPINNER','UMPIRE','GOOGLY','CENTURY','FIELDER']};
+let word,got,miss,streak=0,over,best=+localStorage.hmb||0;
+$('cat').innerHTML=Object.keys(WD).map(k=>`<option>${k}</option>`).join('');$('cat').onchange=()=>{streak=0;init()};
+$('kb').innerHTML=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l=>`<button class="k" data-l="${l}">${l}</button>`).join('');
+function init(){const L=WD[$('cat').value];word=L[Math.random()*L.length|0];got=new Set();miss=0;over=false;paint()}
+function guess(l){if(over||got.has(l))return;got.add(l);if(!word.includes(l))miss++;
+ const win=[...word].every(c=>got.has(c));
+ if(win){over=true;streak++;if(streak>best){best=streak;localStorage.hmb=best}}else if(miss>=6){over=true;streak=0}
+ paint();
+ if(win)setTimeout(()=>modal('You got it! 🎉',`The word was ${word}.`,'Next word',init),500);
+ else if(over)setTimeout(()=>modal('Out of lives 😢',`The word was ${word}.`,'Try again',init),500)}
+function paint(){$('wd').textContent=[...word].map(c=>got.has(c)||(over&&miss>=6)?c:'_').join(' ');
+ $('gal').querySelectorAll('.p>*').forEach((e,i)=>e.style.display=i<miss?'':'none');
+ document.querySelectorAll('.k').forEach(k=>{const l=k.dataset.l,g=got.has(l);k.disabled=g;k.className='k'+(g?(word.includes(l)?' ok':' bad'):'')});
+ $('sc').textContent=streak;$('bs').textContent=best;$('lv').textContent=6-miss}
+$('kb').onclick=e=>{const k=e.target.closest('.k');if(k)guess(k.dataset.l)};
+addEventListener('keydown',e=>{if(/^[a-z]$/i.test(e.key)&&!e.ctrlKey&&!e.metaKey)guess(e.key.toUpperCase())});
+$('new').onclick=()=>{init();$('new').blur()};init();
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4G7JPGMPJH"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+gtag('js', new Date());
+gtag('config', 'G-4G7JPGMPJH', {
+  'send_page_view': true,
+  'anonymize_ip': true,
+  'allow_google_signals': false
+});
+</script>
+</body></html>

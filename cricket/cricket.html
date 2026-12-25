@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cricket – Play Games</title><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="cricket.css"></head><body><header class="bar"><a href="../index.html">← Games</a><h1>Cricket</h1><button class="btn alt sm" id="new">New</button></header><main><div class="stats"><div class="stat"><small>RUNS</small><b id="sc">0</b></div><div class="stat"><small>BALLS LEFT</small><b id="bl">0</b></div><div class="stat"><small>WICKETS</small><b id="wk">0</b></div><div class="stat"><small>BEST</small><b id="bs">0</b></div></div><canvas class="cvs" id="cv" width="400" height="560"></canvas><button class="btn big" id="hit">🏏 HIT!</button><p class="hint" id="cm"></p></main><div class="modal" id="modal"><div><h2 id="mt"></h2><p id="mp"></p><button class="btn" id="mb">Play again</button></div></div><script>
+const $=i=>document.getElementById(i);
+function modal(t,p,l,cb){$('mt').textContent=t;$('mp').textContent=p;$('mb').textContent=l;$('modal').classList.add('show');$('mb').onclick=()=>{$('modal').classList.remove('show');cb()}}
+const cv=$('cv'),x=cv.getContext('2d'),W=400,H=560,ID=.84,TOT=12,MW=3;
+let runs,nb,wk,st,pt,ball,res,fl,swing,raf,last,best=+localStorage.cri||0;
+function init(){cancelAnimationFrame(raf);runs=nb=wk=0;st=0;res=null;fl=null;swing=0;ball={p:0,sw:0,dur:1};$('cm').textContent='12 balls, 3 wickets. Tap HIT when the ball is in the glowing zone!';hud();draw()}
+function hud(){$('sc').textContent=runs;$('bl').textContent=TOT-nb;$('wk').textContent=wk+'/'+MW;$('bs').textContent=best}
+function tap(){if(st===0)next();else if(st===2)strike()}
+function next(){st=1;pt=0;res=null;fl=null;swing=0;ball={p:0,dur:1+Math.random()*.7,sw:(Math.random()-.5)*70};last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function fin(m,r,w,d){st=3;pt=0;runs+=r;nb++;wk+=w;res=m;fl=d===undefined?null:{t:0,dx:(d<0?-1:1)*(.3+Math.random()*.7),r,w};$('cm').textContent=m;hud()}
+function strike(){const d=ball.p-ID;swing=1;
+ if(d<-.16)return fin('Too early! Dot ball',0,0);if(d>.12)return fin('Too late — Bowled! 🎯',0,1);
+ const a=Math.abs(d);
+ if(a<.025)fin('SIX! 🚀 Perfect timing',6,0,d);else if(a<.055)fin('FOUR! 🔥',4,0,d);
+ else if(a<.09){const r=1+(Math.random()*3|0);fin(`${r} run${r>1?'s':''} 🏃`,r,0,d)}
+ else if(Math.random()<.4)fin('Caught! 😬',0,1,d);else fin('Edged for a single',1,0,d)}
+function after(){if(nb>=TOT||wk>=MW){st=5;if(runs>best){best=runs;localStorage.cri=best}hud();const m=runs>=40?'Superstar innings! 🌟':runs>=25?'Great innings! 👏':'Keep practising! 💪';modal('Innings over',`${runs} runs · ${m}`,'Play again',init)}else next()}
+function loop(n){const dt=Math.min(.04,(n-last)/1000);last=n;pt+=dt;swing=Math.max(0,swing-dt*3);
+ if(st===1&&pt>.8){st=2;pt=0}
+ if(st===2){ball.p+=dt/ball.dur;if(ball.p>1.03)fin('Bowled! 🎯',0,1)}
+ if(st===3){if(fl)fl.t+=dt/.9;if(pt>1.8)return after()}
+ draw();if(st>=1&&st<=3)raf=requestAnimationFrame(loop)}
+function ballAt(px,py,r){x.fillStyle='rgba(10,42,107,.2)';x.beginPath();x.ellipse(px,py+r,r,r/2,0,0,7);x.fill();}
+function draw(){const g=x.createRadialGradient(200,300,40,200,300,380);g.addColorStop(0,'#d7f3e3');g.addColorStop(1,'#a9dcc1');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=3;x.setLineDash([10,8]);x.beginPath();x.ellipse(200,300,185,270,0,0,7);x.stroke();x.setLineDash([]);
+ x.fillStyle='#ecdcb0';x.fillRect(165,70,70,440);x.strokeStyle='#fff';x.beginPath();x.moveTo(155,100);x.lineTo(245,100);x.moveTo(155,466);x.lineTo(245,466);x.stroke();
+ if(st<=2){const y1=110+380*(ID-.04),y2=110+380*(ID+.04);x.fillStyle=`rgba(30,107,255,${.2+.12*Math.sin(Date.now()/150)})`;x.fillRect(165,y1,70,y2-y1)}
+ [188,200,212].forEach(sx=>{x.fillStyle='#fff';x.fillRect(sx-2,480,4,26);x.fillRect(sx-2,64,4,22)});
+ const by=96+(st===1?14*Math.min(1,pt/.8):14);x.fillStyle='#ff5d73';x.beginPath();x.roundRect(191,by,18,26,6);x.fill();x.fillStyle='#fff';x.strokeStyle='#0a2a6b';x.lineWidth=2;x.beginPath();x.arc(200,by-6,8,0,7);x.fill();x.stroke();
+ x.fillStyle='#1e6bff';x.beginPath();x.roundRect(214,446,22,34,6);x.fill();x.fillStyle='#0a2a6b';x.beginPath();x.arc(225,438,9,0,7);x.fill();
+ x.save();x.translate(216,462);x.rotate(-.5-swing*2.4);x.strokeStyle='#d9a441';x.lineWidth=7;x.lineCap='round';x.beginPath();x.moveTo(0,0);x.lineTo(0,-36);x.stroke();x.restore();
+ if(st===2){const p=Math.min(ball.p,1.03),bx=200+ball.sw*Math.sin(p*Math.PI),yy=110+380*p,r=3+8*p,lift=p<.6?55*Math.sin(Math.PI*p/.6):30*Math.sin(Math.PI*(p-.6)/.4*.7);ballAt(bx,yy,r);x.fillStyle='#e8392f';x.beginPath();x.arc(bx,yy-lift,r,0,7);x.fill();x.fillStyle='rgba(255,255,255,.7)';x.fillRect(bx-r,yy-lift-1,r*2,1.5)}
+ if(st===3&&fl){const q=Math.min(1,fl.t),e=1-(1-q)*(1-q),r6=fl.r===6,r4=fl.r===4,tx=200+fl.dx*(r6?170:r4?185:110),ty=r6?20:r4?150:fl.w?250:330,bx=222+(tx-222)*e,yy=450+(ty-450)*e-(r6?Math.sin(Math.PI*q)*140:fl.w?Math.sin(Math.PI*q)*90:0);x.fillStyle='#e8392f';x.beginPath();x.arc(bx,yy,8-5*q,0,7);x.fill()}
+ if(res&&st>=3){x.fillStyle='rgba(10,42,107,.9)';x.beginPath();x.roundRect(30,235,340,72,16);x.fill();x.fillStyle='#fff';x.font='bold 24px system-ui';x.textAlign='center';x.fillText(res,200,279)}
+ if(st===0){x.fillStyle='rgba(10,42,107,.88)';x.font='bold 22px system-ui';x.textAlign='center';x.fillText('Tap HIT to face the first ball',200,300)}}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();tap()});$('hit').addEventListener('pointerdown',e=>{e.preventDefault();tap()});
+addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();tap()}});
+$('new').onclick=()=>{init();$('new').blur()};init();
+</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-4G7JPGMPJH"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+gtag('js', new Date());
+gtag('config', 'G-4G7JPGMPJH', {
+  'send_page_view': true,
+  'anonymize_ip': true,
+  'allow_google_signals': false
+});
+</script></body></html>

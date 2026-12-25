@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily GK Quiz · BlueWhite</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(145deg, #eef5ff 0%, #ffffff 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .game-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 720px;
+      border-radius: 2.5rem;
+      box-shadow: 0 18px 35px -12px rgba(0, 70, 150, 0.25), 0 0 0 1px rgba(0, 112, 243, 0.08);
+      padding: 2.2rem 2rem 2rem;
+      transition: all 0.2s;
+    }
+
+    h1 {
+      color: #0a3d7a;
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.8rem;
+      border-bottom: 4px solid #cde3ff;
+      padding-bottom: 1rem;
+    }
+
+    h1::before {
+      content: "📘";
+      font-size: 2rem;
+    }
+
+    .quiz-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1.8rem;
+    }
+
+    .question {
+      background: #f0f7ff;
+      padding: 1.5rem 1.8rem;
+      border-radius: 2rem;
+      border-left: 8px solid #1a6ec4;
+      font-size: 1.35rem;
+      font-weight: 500;
+      color: #0a2a4a;
+      line-height: 1.4;
+      word-break: break-word;
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.9), 0 4px 10px rgba(0, 60, 130, 0.06);
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .option-btn {
+      background: #ffffff;
+      border: 2px solid #b8d4ff;
+      border-radius: 2rem;
+      padding: 1rem 1.2rem;
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: #113a66;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      box-shadow: 0 3px 8px rgba(0, 80, 180, 0.06);
+      word-break: break-word;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: #e1efff;
+      border-color: #1a6ec4;
+      transform: scale(1.01);
+      box-shadow: 0 8px 16px rgba(0, 80, 180, 0.12);
+    }
+
+    .option-btn.selected {
+      background: #d4e6ff;
+      border-color: #0a3d7a;
+    }
+
+    .option-btn.correct {
+      background: #d4f0d4;
+      border-color: #1e7a3c;
+      color: #0b4a1e;
+    }
+
+    .option-btn.wrong {
+      background: #ffe0e0;
+      border-color: #c23b3b;
+      color: #7a1e1e;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+      opacity: 0.9;
+    }
+
+    .prefix {
+      background: #1a6ec4;
+      color: white;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .feedback-area {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      background: #e7f0fd;
+      border-radius: 2rem;
+      padding: 1rem 1.8rem;
+      margin-top: 0.4rem;
+    }
+
+    .score-badge {
+      font-weight: 600;
+      color: #0a3d7a;
+      background: white;
+      padding: 0.4rem 1.2rem;
+      border-radius: 2rem;
+      box-shadow: 0 3px 10px rgba(0, 60, 130, 0.08);
+      font-size: 1.1rem;
+    }
+
+    .next-btn, .share-btn {
+      background: #0a3d7a;
+      border: none;
+      color: white;
+      font-weight: 600;
+      padding: 0.8rem 2rem;
+      border-radius: 2.5rem;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      transition: 0.15s;
+      box-shadow: 0 8px 18px -6px #0a3d7a70;
+      border: 1px solid #256bb0;
+      letter-spacing: 0.3px;
+    }
+
+    .next-btn:hover, .share-btn:hover {
+      background: #1a5cad;
+      transform: translateY(-2px);
+      box-shadow: 0 14px 24px -8px #0a3d7a80;
+    }
+
+    .next-btn:disabled, .share-btn:disabled {
+      opacity: 0.5;
+      transform: none;
+      pointer-events: none;
+      background: #6d8eb0;
+      box-shadow: none;
+    }
+
+    .share-btn {
+      background: #ffffff;
+      color: #0a3d7a;
+      border: 2px solid #b8d4ff;
+      box-shadow: none;
+    }
+
+    .share-btn:hover {
+      background: #e1efff;
+      color: #0a3d7a;
+    }
+
+    .result-message {
+      font-weight: 500;
+      color: #1e4e7a;
+    }
+
+    @media (max-width: 600px) {
+      .game-card {
+        padding: 1.5rem 1.2rem;
+        border-radius: 2rem;
+      }
+
+      h1 {
+        font-size: 1.6rem;
+      }
+
+      .options {
+        grid-template-columns: 1fr;
+        gap: 0.8rem;
+      }
+
+      .question {
+        font-size: 1.2rem;
+        padding: 1.2rem;
+      }
+
+      .feedback-area {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: stretch;
+      }
+
+      .next-btn, .share-btn {
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .option-btn {
+        font-size: 0.95rem;
+        padding: 0.9rem 1rem;
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-card">
+    <h1>Daily GK Quiz</h1>
+
+    <div class="quiz-container" id="quizContainer">
+      <div class="question" id="questionText">Loading today's question...</div>
+      <div class="options" id="optionsContainer"></div>
+
+      <div class="feedback-area">
+        <span class="score-badge" id="scoreDisplay">🏆 Score: 0</span>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <button class="next-btn" id="nextBtn" disabled>➡️ Next</button>
+          <button class="share-btn" id="shareBtn" disabled>📤 Share</button>
+        </div>
+      </div>
+      <div id="resultMessage" class="result-message" style="text-align:center; margin-top:0.2rem;"></div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ---------- DAILY GK QUIZ ----------
+      const quizData = [
+        { question: "Which planet is known as the Red Planet?", options: ["Venus", "Mars", "Jupiter", "Saturn"], correct: 1 },
+        { question: "Who wrote the national anthem of India?", options: ["Bankim Chandra Chatterjee", "Rabindranath Tagore", "Sarojini Naidu", "Muhammad Iqbal"], correct: 1 },
+        { question: "What is the capital of Australia?", options: ["Sydney", "Melbourne", "Canberra", "Perth"], correct: 2 },
+        { question: "Which gas is most abundant in Earth's atmosphere?", options: ["Oxygen", "Carbon dioxide", "Nitrogen", "Argon"], correct: 2 },
+        { question: "Who invented the light bulb?", options: ["Nikola Tesla", "Thomas Edison", "Alexander Graham Bell", "James Watt"], correct: 1 },
+        { question: "Which is the largest ocean on Earth?", options: ["Atlantic", "Indian", "Arctic", "Pacific"], correct: 3 },
+        { question: "In which year did India gain independence?", options: ["1945", "1947", "1950", "1942"], correct: 1 }
+      ];
+
+      // Pick today's question (deterministic by date)
+      const today = new Date();
+      const dayIndex = today.getDate() + today.getMonth() * 31 + today.getFullYear();
+      const qIndex = dayIndex % quizData.length;
+      const currentQuiz = quizData[qIndex];
+
+      // DOM elements
+      const questionEl = document.getElementById('questionText');
+      const optionsContainer = document.getElementById('optionsContainer');
+      const scoreDisplay = document.getElementById('scoreDisplay');
+      const nextBtn = document.getElementById('nextBtn');
+      const shareBtn = document.getElementById('shareBtn');
+      const resultMsg = document.getElementById('resultMessage');
+
+      // State
+      let selectedOptionIndex = null;
+      let answerSubmitted = false;
+      let totalScore = 0;
+      let currentQuestion = { ...currentQuiz }; // copy
+
+      // Helper: render the current question
+      function renderQuestion() {
+        questionEl.textContent = currentQuestion.question;
+        optionsContainer.innerHTML = '';
+
+        const letters = ['A', 'B', 'C', 'D'];
+        currentQuestion.options.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'option-btn';
+          btn.innerHTML = `<span class="prefix">${letters[idx]}</span>${opt}`;
+          btn.dataset.index = idx;
+          btn.addEventListener('click', () => selectOption(idx));
+          optionsContainer.appendChild(btn);
+        });
+
+        // Reset state for new question
+        selectedOptionIndex = null;
+        answerSubmitted = false;
+        nextBtn.disabled = true;
+        shareBtn.disabled = true;
+        resultMsg.textContent = '';
+
+        // Remove any disabled state from options
+        document.querySelectorAll('.option-btn').forEach(b => {
+          b.disabled = false;
+          b.classList.remove('correct', 'wrong', 'selected');
+        });
+      }
+
+      // Select an option (only once before submission)
+      function selectOption(index) {
+        if (answerSubmitted) return;
+        if (selectedOptionIndex !== null) return; // already selected one
+
+        // Mark selected
+        selectedOptionIndex = index;
+        const allOptions = document.querySelectorAll('.option-btn');
+        allOptions.forEach((btn, i) => {
+          if (i === index) {
+            btn.classList.add('selected');
+          } else {
+            btn.classList.remove('selected');
+          }
+        });
+
+        // Enable submit? we'll use 'next' to submit? Let's instead submit immediately? 
+        // But better: submit on next button. However for better UX, we'll submit when user clicks "Next" -> but we need to show correct/wrong.
+        // We'll change: when an option is clicked, we lock in but still allow clicking "Next" to reveal.
+        // But we want instant feedback? The spec says "score and share button". Let's do immediate feedback on option click.
+        // We'll go with immediate feedback to keep it simple.
+        submitAnswer(index);
+      }
+
+      // Submit answer with chosen index
+      function submitAnswer(chosenIdx) {
+        if (answerSubmitted) return;
+
+        const allOptions = document.querySelectorAll('.option-btn');
+        const correctIdx = currentQuestion.correct;
+
+        // Mark correct and wrong
+        allOptions.forEach((btn, i) => {
+          btn.disabled = true;
+          if (i === correctIdx) {
+            btn.classList.add('correct');
+          } else if (i === chosenIdx && i !== correctIdx) {
+            btn.classList.add('wrong');
+          }
+          btn.classList.remove('selected'); // remove temporary selection highlight
+        });
+
+        // Update score
+        if (chosenIdx === correctIdx) {
+          totalScore += 1;
+          resultMsg.textContent = '✅ Correct! +1 point';
+        } else {
+          resultMsg.textContent = `❌ Oops! The correct answer was: ${currentQuestion.options[correctIdx]}`;
+        }
+
+        scoreDisplay.textContent = `🏆 Score: ${totalScore}`;
+        answerSubmitted = true;
+        nextBtn.disabled = false;
+        shareBtn.disabled = false;
+      }
+
+      // Next question: pick next from quizData (cycle)
+      function loadNextQuestion() {
+        // increment index
+        const nextIndex = (quizData.indexOf(currentQuestion) + 1) % quizData.length;
+        currentQuestion = { ...quizData[nextIndex] };
+
+        // Render fresh
+        renderQuestion();
+
+        // Reset answerSubmitted and selection
+        answerSubmitted = false;
+        selectedOptionIndex = null;
+        nextBtn.disabled = true;
+        shareBtn.disabled = true;
+        resultMsg.textContent = '';
+      }
+
+      // Share current score
+      function shareScore() {
+        const text = `I scored ${totalScore} points in the Daily GK Quiz! Can you beat me?`;
+        if (navigator.share) {
+          navigator.share({
+            title: 'Daily GK Quiz',
+            text: text,
+            url: window.location.href
+          }).catch(() => {});
+        } else {
+          // fallback
+          navigator.clipboard.writeText(text + ' ' + window.location.href).then(() => {
+            alert('Score copied to clipboard! Paste it anywhere.');
+          }).catch(() => {
+            alert('Share this score: ' + text);
+          });
+        }
+      }
+
+      // Initial render
+      renderQuestion();
+
+      // Event listeners
+      nextBtn.addEventListener('click', loadNextQuestion);
+      shareBtn.addEventListener('click', shareScore);
+
+      // Override selectOption to not auto submit? we already auto submit in selectOption.
+      // But we need to handle case when user clicks again: we skip.
+      // Also we need to ensure selectedOptionIndex is set before submitAnswer.
+      // Already done.
+
+      // But in selectOption we call submitAnswer, so answerSubmitted becomes true.
+      // So no further clicks allowed.
+
+      // However, after answerSubmitted, next/Share enabled. Good.
+
+      // Minor: when answerSubmitted, clicking option does nothing because we check.
+      // But we also need to prevent further selection. Done.
+
+      // Also we need to make sure when next question loaded, all reset. Done.
+
+      // Additional: if user clicks next without selecting? next is disabled initially. After selection next enables.
+
+      // Now, fix bug: In selectOption, if user clicks an option, we call submitAnswer(index). 
+      // But we also mark selected class, then immediately submitAnswer disables and removes 'selected'. Good.
+
+      // Also ensure that after submitAnswer, selectedOptionIndex is not used again.
+
+      // Now re-run for initial state: no option selected, next disabled, share disabled.
+
+      // Share button disabled initially, good.
+
+      // Let's adjust the share: it should share totalScore, but if never answered, totalScore=0. Fine.
+
+      // Also we might want to reset totalScore? Not necessary for demo.
+
+      // Edge: If user clicks next before answering? next is disabled, so fine.
+
+      // If user answers correctly then clicks next, new question appears.
+
+      // We'll keep totalScore across questions, that's the "returning visitor" idea.
+
+      // Now re-render on load: already done.
+      // Ensure that the 'selected' class removal happens correctly.
+
+      // Minor: When next question loads, we should also re-enable option buttons and remove classes. renderQuestion does that.
+
+      // Final: The quiz is deterministic by date, but still playable. Good.
+
+      // Add share on next? no, share is separate.
+    })();
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4G7JPGMPJH"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+gtag('js', new Date());
+gtag('config', 'G-4G7JPGMPJH', {
+  'send_page_view': true,
+  'anonymize_ip': true,
+  'allow_google_signals': false
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+#board{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(92vw,440px)}
+.card{aspect-ratio:1;perspective:600px;background:none;border:0;padding:0;cursor:pointer}
+.in{position:relative;width:100%;height:100%;transition:transform .4s;transform-style:preserve-3d}
+.card.f .in{transform:rotateY(180deg)}
+.fa,.bk{position:absolute;inset:0;border-radius:14px;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:var(--sh)}
+.bk{background:linear-gradient(135deg,#1e6bff,#6aa8ff);color:#fff;font-size:30px;font-weight:800}
+.fa{background:#fff;transform:rotateY(180deg);font-size:clamp(28px,10vw,52px);border:2px solid #c5d6f7}
+.card.m .fa{background:#e8f0ff;border-color:var(--b)}

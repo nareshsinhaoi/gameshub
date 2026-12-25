@@ -1,0 +1,13 @@
+# robots.txt for GameHub
+# https://gamehub.modulelabs.in/
+
+User-agent: *
+Allow: /
+
+# Block admin / private paths (if any exist later)
+Disallow: /admin/
+Disallow: /private/
+Disallow: /cgi-bin/
+
+# Sitemap
+Sitemap: https://gamehub.modulelabs.in/sitemap.xml

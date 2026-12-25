@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flappy Bird – Play Games</title><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="flappy.css"></head><body><header class="bar"><a href="../index.html">← Games</a><h1>Flappy Bird</h1><button class="btn alt sm" id="new">New</button></header><main><div class="stats"><div class="stat"><small>SCORE</small><b id="sc">0</b></div><div class="stat"><small>BEST</small><b id="bs">0</b></div></div><canvas class="cvs" id="cv" width="360" height="540"></canvas><p class="hint">Tap, click or press Space to flap. Fly through the gaps!</p></main><div class="modal" id="modal"><div><h2 id="mt"></h2><p id="mp"></p><button class="btn" id="mb">Play again</button></div></div><script>
+const $=i=>document.getElementById(i);
+function modal(t,p,l,cb){$('mt').textContent=t;$('mp').textContent=p;$('mb').textContent=l;$('modal').classList.add('show');$('mb').onclick=()=>{$('modal').classList.remove('show');cb()}}
+const cv=$('cv'),x=cv.getContext('2d'),W=360,H=540,GH=50,G=150;
+let b,pipes,score,st,raf,last,t=0,best=+localStorage.flp||0;
+function init(){cancelAnimationFrame(raf);b={y:240,v:0};pipes=[];score=0;st=0;hud();draw()}
+function hud(){$('sc').textContent=score;$('bs').textContent=best}
+function flap(){if(st===2)return;if(st===0){st=1;last=performance.now();raf=requestAnimationFrame(loop)}b.v=-420}
+function loop(n){const dt=Math.min(.035,(n-last)/1000);last=n;t+=dt;b.v+=1250*dt;b.y+=b.v*dt;
+ if(!pipes.length||pipes[pipes.length-1].x<W-190)pipes.push({x:W,gy:60+Math.random()*(H-GH-G-120)});
+ pipes.forEach(p=>{p.x-=140*dt;if(!p.s&&p.x+52<90){p.s=1;score++;hud()}});if(pipes[0].x<-60)pipes.shift();
+ const r=14;let dead=b.y+r>H-GH||b.y<r-30;pipes.forEach(p=>{if(90+r>p.x&&90-r<p.x+52&&(b.y-r<p.gy||b.y+r>p.gy+G))dead=true});
+ draw();if(dead){st=2;if(score>best){best=score;localStorage.flp=best}hud();return setTimeout(()=>modal('Game over',`Score: ${score}`,'Play again',init),400)}
+ raf=requestAnimationFrame(loop)}
+function draw(){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#bcd8ff');g.addColorStop(1,'#fff');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<4;i++){const cx=((i*140-t*20)%560+560)%560-100,cy=70+i*55;x.beginPath();x.arc(cx,cy,22,0,7);x.arc(cx+24,cy+6,18,0,7);x.arc(cx-22,cy+8,16,0,7);x.fill()}
+ pipes.forEach(p=>{[[0,p.gy,1],[p.gy+G,H-GH-p.gy-G,0]].forEach(([y,h,top])=>{const pg=x.createLinearGradient(p.x,0,p.x+52,0);pg.addColorStop(0,'#1e6bff');pg.addColorStop(.5,'#5f9bff');pg.addColorStop(1,'#0f43ad');x.fillStyle=pg;x.fillRect(p.x,y,52,h);x.fillRect(p.x-4,top?y+h-22:y,60,22)})});
+ x.fillStyle='#0a2a6b';x.fillRect(0,H-GH,W,GH);x.fillStyle='#1e6bff';for(let i=-1;i<16;i++)x.fillRect(i*24-((t*140)%24),H-GH,12,6);
+ x.save();x.translate(90,b.y);x.rotate(Math.max(-.5,Math.min(1.1,b.v/600)));
+ x.fillStyle='#fff';x.strokeStyle='#0a2a6b';x.lineWidth=3;x.beginPath();x.arc(0,0,15,0,7);x.fill();x.stroke();
+ x.fillStyle='#1e6bff';x.beginPath();x.ellipse(-4,3,8,5,-.3+Math.sin(t*18)*.3,0,7);x.fill();
+ x.fillStyle='#ff9f1c';x.beginPath();x.moveTo(12,-2);x.lineTo(24,2);x.lineTo(12,6);x.fill();
+ x.fillStyle='#0a2a6b';x.beginPath();x.arc(6,-5,2.5,0,7);x.fill();x.restore();
+ if(st===0){x.fillStyle='rgba(10,42,107,.85)';x.font='bold 24px system-ui';x.textAlign='center';x.fillText('Tap to flap!',W/2,H/2+70)}}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();flap()});
+addEventListener('keydown',e=>{if(e.key===' '||e.key==='ArrowUp'||e.key==='w'){e.preventDefault();flap()}});
+$('new').onclick=()=>{init();$('new').blur()};init();
+</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-4G7JPGMPJH"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+gtag('js', new Date());
+gtag('config', 'G-4G7JPGMPJH', {
+  'send_page_view': true,
+  'anonymize_ip': true,
+  'allow_google_signals': false
+});
+</script></body></html>

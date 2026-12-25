@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Go Fish — GameHub</title>
+<meta name="description" content="Play Go Fish card game free online. Ask, collect, and win. Instant play.">
+<meta name="theme-color" content="#0a0000">
+<link rel="canonical" href="https://gamehub.modulelabs.in/gofish/gofish.html">
+<style>
+:root{--bg:#080000;--panel:#1a0808;--red:#ff2d2d;--yellow:#ffd400;--orange:#ff6a00;--text:#fff4e8;--muted:#c9a39a;--line:rgba(255,45,45,.28);--r:14px;--green:#0c6b2a;--green2:#0a4f1f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100vh}
+body{background:radial-gradient(900px 500px at 12% -10%,rgba(255,45,45,.3),transparent 60%),radial-gradient(900px 500px at 88% 0%,rgba(255,212,0,.16),transparent 55%),linear-gradient(180deg,#080000,#120404 45%,#080000);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5;overflow-x:hidden}
+a{color:var(--yellow)}
+header{position:relative;z-index:1;text-align:center;padding:14px 16px 8px;border-bottom:1px solid var(--line)}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--yellow);text-decoration:none;font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px}
+header h1{margin:0;font-size:clamp(20px,5vw,32px);font-weight:900;letter-spacing:-.5px;text-transform:uppercase;background:linear-gradient(90deg,#ff2d2d,#ff6a00,#ffd400);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 18px rgba(255,45,45,.45))}
+main{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:14px 12px 40px}
+.scoreboard{display:flex;gap:10px;justify-content:center;margin-bottom:12px}
+.score{flex:1;max-width:170px;background:rgba(26,8,8,.85);border:1px solid var(--line);border-radius:14px;padding:8px 10px;text-align:center}
+.score span{display:block;font-size:10px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+.score b{display:block;font-size:22px;font-weight:900;color:var(--yellow);text-shadow:0 0 12px rgba(255,212,0,.4)}
+.table{background:radial-gradient(circle at 50% 20%,#14803a 0%,var(--green) 45%,var(--green2) 100%);border:6px solid #3a1f0f;border-radius:20px;padding:14px 10px;box-shadow:0 18px 44px rgba(0,0,0,.6),inset 0 0 60px rgba(0,0,0,.45)}
+.section{margin:6px 0 10px}
+.section h2{margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--yellow)}
+.hand{display:flex;flex-wrap:wrap;gap:6px;min-height:96px}
+.card{width:62px;height:90px;border-radius:8px;background:#fff;color:#111;box-shadow:0 6px 14px rgba(0,0,0,.45);display:flex;flex-direction:column;justify-content:space-between;padding:4px 5px;font-weight:800;cursor:pointer;animation:deal .3s ease both}
+@keyframes deal{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.card.red{color:#d40000}
+.card.black{color:#111}
+.card.back{background:repeating-linear-gradient(45deg,#7a0d0d 0 8px,#a11414 8px 16px);border:1.5px solid #ffd400}
+.card.back::after{content:"♠";position:absolute;inset:0;display:grid;place-items:center;font-size:22px;color:rgba(255,212,0,.85)}
+.card .corner{display:flex;flex-direction:column;align-items:center;line-height:1;font-size:11px}
+.card .center{position:absolute;inset:0;display:grid;place-items:center;font-size:26px}
+.card.selected{outline:3px solid var(--yellow);outline-offset:1px;transform:translateY(-4px)}
+.books{display:flex;flex-wrap:wrap;gap:6px;min-height:30px}
+.book{padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.4);border:1px solid rgba(255,212,0,.3);font-size:12px;font-weight:800;color:var(--yellow)}
+.msg{margin:12px auto 0;text-align:center;padding:10px 16px;border-radius:12px;background:rgba(0,0,0,.45);border:1px solid rgba(255,212,0,.25);font-size:14px;font-weight:700;max-width:520px;min-height:42px;display:flex;align-items:center;justify-content:center}
+.actions{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border:none;border-radius:999px;background:linear-gradient(90deg,var(--yellow),var(--orange));color:#1a0000;font-weight:900;font-size:12px;letter-spacing:1.1px;text-transform:uppercase;cursor:pointer;box-shadow:0 0 18px rgba(255,212,0,.4),0 3px 0 #b36b00;transition:transform .12s,box-shadow .12s,filter .18s;font-family:inherit}
+.btn:hover{filter:brightness(1.08);box-shadow:0 0 26px rgba(255,212,0,.65),0 5px 0 #b36b00}
+.btn:active{transform:translateY(2px)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:rgba(26,8,8,.9);color:var(--yellow);border:1.5px solid var(--line);box-shadow:none}
+footer{text-align:center;padding:14px 16px 22px;color:#9a6f66;font-size:12px}
+footer a{color:var(--muted);text-decoration:none;margin:0 6px}
+footer a:hover{color:var(--yellow)}
+@media(max-width:520px){.card{width:52px;height:76px}.card .center{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../index.html">← Back to Games</a>
+  <h1>Go Fish</h1>
+</header>
+<main>
+  <div class="scoreboard">
+    <div class="score"><span>You</span><b id="p1Books">0</b></div>
+    <div class="score"><span>CPU</span><b id="p2Books">0</b></div>
+  </div>
+
+  <div class="table">
+    <div class="section">
+      <h2>Your Books</h2>
+      <div class="books" id="p1BookList"></div>
+    </div>
+    <div class="section">
+      <h2>CPU Books</h2>
+      <div class="books" id="p2BookList"></div>
+    </div>
+    <div class="section">
+      <h2>CPU Hand</h2>
+      <div class="hand" id="cpuHand"></div>
+    </div>
+    <div class="section">
+      <h2>Your Hand <span id="p1Count" style="color:var(--muted);font-weight:600;letter-spacing:0">(0)</span></h2>
+      <div class="hand" id="playerHand"></div>
+    </div>
+  </div>
+
+  <div class="msg" id="msg" role="status" aria-live="polite">Pick a rank from your hand to ask the CPU.</div>
+
+  <div class="actions">
+    <button class="btn ghost" id="resetBtn" type="button">🔄 New Game</button>
+  </div>
+</main>
+<footer>© <span id="y"></span> GameHub · <a href="/">Home</a> · <a href="feedback.html">Feedback</a></footer>
+
+<script>
+(function(){
+  'use strict';
+  document.getElementById('y').textContent = new Date().getFullYear();
+
+  const SUITS = [{s:'♠',c:'black'},{s:'♥',c:'red'},{s:'♦',c:'red'},{s:'♣',c:'black'}];
+  const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+
+  const playerHandEl = document.getElementById('playerHand');
+  const cpuHandEl = document.getElementById('cpuHand');
+  const p1BooksEl = document.getElementById('p1Books');
+  const p2BooksEl = document.getElementById('p2Books');
+  const p1BookList = document.getElementById('p1BookList');
+  const p2BookList = document.getElementById('p2BookList');
+  const msgEl = document.getElementById('msg');
+  const p1Count = document.getElementById('p1Count');
+
+  let deck = [], playerHand = [], cpuHand = [], playerBooks = [], cpuBooks = [];
+  let turn = 'player', gameOver = false;
+
+  function shuffle(a){
+    for(let i = a.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function buildDeck(){
+    const d = [];
+    SUITS.forEach(function(suit){
+      RANKS.forEach(function(rank){ d.push({rank, suit:suit.s, color:suit.c}); });
+    });
+    return shuffle(d);
+  }
+
+  function cardHTML(card, hidden){
+    if(hidden) return '<div class="card back"></div>';
+    return '<div class="card ' + card.color + '">' +
+      '<div class="corner"><span>' + card.rank + '</span><span>' + card.suit + '</span></div>' +
+      '<div class="center">' + card.suit + '</div>' +
+      '</div>';
+  }
+
+  function setMsg(t){ msgEl.textContent = t; }
+
+  function sortHand(hand){
+    return hand.sort(function(a,b){
+      return RANKS.indexOf(a.rank) - RANKS.indexOf(b.rank);
+    });
+  }
+
+  function checkBooks(who){
+    ['player','cpu'].forEach(function(side){
+      const hand = side === 'player' ? playerHand : cpuHand;
+      const books = side === 'player' ? playerBooks : cpuBooks;
+      const counts = {};
+      hand.forEach(function(c){ counts[c.rank] = (counts[c.rank] || 0) + 1; });
+      Object.keys(counts).forEach(function(rank){
+        if(counts[rank] === 4){
+          books.push(rank);
+          for(let i = hand.length - 1; i >= 0; i--){
+            if(hand[i].rank === rank) hand.splice(i, 1);
+          }
+          setMsg((side === 'player' ? 'You' : 'CPU') + ' completed a book of ' + rank + '!');
+        }
+      });
+    });
+  }
+
+  function render(){
+    playerHand = sortHand(playerHand);
+    cpuHand = sortHand(cpuHand);
+
+    playerHandEl.innerHTML = playerHand.map(function(c, i){
+      const el = document.createElement('div');
+      el.innerHTML = cardHTML(c, false);
+      const card = el.firstChild;
+      card.addEventListener('click', function(){ onPlayerCardClick(c.rank); });
+      return card.outerHTML;
+    }).join('');
+
+    cpuHandEl.innerHTML = cpuHand.map(function(){ return cardHTML(null, true); }).join('');
+
+    p1BooksEl.textContent = playerBooks.length;
+    p2BooksEl.textContent = cpuBooks.length;
+    p1BookList.innerHTML = playerBooks.map(function(r){ return '<span class="book">' + r + '</span>'; }).join('');
+    p2BookList.innerHTML = cpuBooks.map(function(r){ return '<span class="book">' + r + '</span>'; }).join('');
+    p1Count.textContent = '(' + playerHand.length + ')';
+  }
+
+  function drawCard(hand){
+    if(!deck.length) return null;
+    const c = deck.pop();
+    hand.push(c);
+    return c;
+  }
+
+  function onPlayerCardClick(rank){
+    if(gameOver || turn !== 'player') return;
+    const cpuHas = cpuHand.some(function(c){ return c.rank === rank; });
+    if(cpuHas){
+      const taken = cpuHand.filter(function(c){ return c.rank === rank; });
+      cpuHand = cpuHand.filter(function(c){ return c.rank !== rank; });
+      taken.forEach(function(c){ playerHand.push(c); });
+      setMsg('CPU had ' + taken.length + ' ' + rank + '(s) — you got them!');
+      checkBooks('player');
+      render();
+      if(playerHand.length === 0 && deck.length) drawCard(playerHand);
+      checkBooks('player');
+      render();
+      checkEnd();
+      // player goes again
+      return;
+    } else {
+      setMsg('Go fish! CPU did not have ' + rank + '.');
+      const drawn = drawCard(playerHand);
+      if(drawn){
+        setMsg('Go fish! You drew ' + drawn.rank + drawn.suit + '.');
+        checkBooks('player');
+      } else {
+        setMsg('Go fish! Deck is empty.');
+      }
+      render();
+      checkEnd();
+      if(!gameOver){
+        turn = 'cpu';
+        setTimeout(cpuTurn, 900);
+      }
+    }
+  }
+
+  function cpuTurn(){
+    if(gameOver) return;
+    if(cpuHand.length === 0){
+      if(deck.length){ drawCard(cpuHand); render(); }
+      else { checkEnd(); return; }
+    }
+    const rank = cpuHand[Math.floor(Math.random() * cpuHand.length)].rank;
+    const playerHas = playerHand.some(function(c){ return c.rank === rank; });
+    if(playerHas){
+      const taken = playerHand.filter(function(c){ return c.rank === rank; });
+      playerHand = playerHand.filter(function(c){ return c.rank !== rank; });
+      taken.forEach(function(c){ cpuHand.push(c); });
+      setMsg('CPU asked for ' + rank + ' — you had ' + taken.length + '!');
+      checkBooks('cpu');
+      render();
+      if(playerHand.length === 0 && deck.length) drawCard(playerHand);
+      checkEnd();
+      setTimeout(cpuTurn, 900);
+    } else {
+      setMsg('CPU asked for ' + rank + ' — go fish!');
+      const drawn = drawCard(cpuHand);
+      if(drawn) setMsg('CPU asked for ' + rank + ' — go fish! CPU drew a card.');
+      checkBooks('cpu');
+      render();
+      checkEnd();
+      if(!gameOver){
+        turn = 'player';
+        setMsg('Your turn. Pick a rank from your hand.');
+      }
+    }
+  }
+
+  function checkEnd(){
+    if(gameOver) return;
+    if(deck.length === 0 && playerHand.length === 0 && cpuHand.length === 0){
+      gameOver = true;
+      let msg;
+      if(playerBooks.length > cpuBooks.length) msg = '🏆 You win! ' + playerBooks.length + ' books vs ' + cpuBooks.length;
+      else if(playerBooks.length < cpuBooks.length) msg = 'CPU wins. ' + cpuBooks.length + ' books vs ' + playerBooks.length;
+      else msg = 'Tie game! Both have ' + playerBooks.length + ' books.';
+      setMsg(msg);
+    }
+  }
+
+  function newGame(){
+    deck = buildDeck();
+    playerHand = []; cpuHand = []; playerBooks = []; cpuBooks = [];
+    gameOver = false; turn = 'player';
+    for(let i = 0; i < 7; i++){ drawCard(playerHand); drawCard(cpuHand); }
+    checkBooks('player'); checkBooks('cpu');
+    setMsg('Your turn. Pick a rank from your hand.');
+    render();
+  }
+
+  document.getElementById('resetBtn').addEventListener('click', newGame);
+  newGame();
+})();
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4G7JPGMPJH"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+gtag('js', new Date());
+gtag('config', 'G-4G7JPGMPJH', {
+  'send_page_view': true,
+  'anonymize_ip': true,
+  'allow_google_signals': false
+});
+</script>
+</body>
+</html>

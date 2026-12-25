@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tetris – Play Games</title><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="tetris.css"></head><body><header class="bar"><a href="../index.html">← Games</a><h1>Tetris</h1><button class="btn alt sm" id="new">New</button></header><main><div class="stats"><div class="stat"><small>SCORE</small><b id="sc">0</b></div><div class="stat"><small>BEST</small><b id="bs">0</b></div></div><div class="wrap"><canvas class="cvs" id="cv" width="300" height="600"></canvas><div class="side"><div class="stat"><small>NEXT</small><canvas id="nx" width="96" height="96"></canvas></div><div class="stat"><small>LEVEL</small><b id="lv">1</b></div><div class="stat"><small>LINES</small><b id="ln">0</b></div></div></div><div class="pad touch"><button id="bl">◀</button><button id="bt">⟳</button><button id="br">▶</button><button id="bd">▼</button><button id="bh">⤓</button></div><p class="hint">← → move · ↑ rotate · ↓ soft drop · Space hard drop</p></main><div class="modal" id="modal"><div><h2 id="mt"></h2><p id="mp"></p><button class="btn" id="mb">Play again</button></div></div><script>
+const $=i=>document.getElementById(i);
+function modal(t,p,l,cb){$('mt').textContent=t;$('mp').textContent=p;$('mb').textContent=l;$('modal').classList.add('show');$('mb').onclick=()=>{$('modal').classList.remove('show');cb()}}
+const cv=$('cv'),x=cv.getContext('2d'),n2=$('nx').getContext('2d'),CW=10,CH=20,S=30;
+const P={I:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],J:[[1,0,0],[1,1,1],[0,0,0]],L:[[0,0,1],[1,1,1],[0,0,0]],O:[[1,1],[1,1]],S:[[0,1,1],[1,1,0],[0,0,0]],T:[[0,1,0],[1,1,1],[0,0,0]],Z:[[1,1,0],[0,1,1],[0,0,0]]};
+const COL={I:'#29c5f6',J:'#1e6bff',L:'#ff9f1c',O:'#ffd23f',S:'#3ddc84',T:'#a259ff',Z:'#ff5d73'};
+let bd,cur,nxt,bag,score,lines,lvl,over,acc,last,raf,best=+localStorage.tet||0;
+function init(){cancelAnimationFrame(raf);bd=Array.from({length:CH},()=>Array(CW).fill(0));bag=[];score=lines=0;lvl=1;over=false;nxt=take();spawn();hud();draw();last=performance.now();acc=0;raf=requestAnimationFrame(loop)}
+function take(){if(!bag.length)bag=Object.keys(P).sort(()=>Math.random()-.5);const k=bag.pop();return{k,m:P[k].map(r=>[...r])}}
+function spawn(){cur=nxt;cur.x=(CW-cur.m[0].length)/2|0;cur.y=0;nxt=take();if(hit(cur.m,cur.x,cur.y))end()}
+function hit(m,px,py){return m.some((r,i)=>r.some((v,j)=>v&&(px+j<0||px+j>=CW||py+i>=CH||(py+i>=0&&bd[py+i][px+j]))))}
+function rot(){const m=cur.m[0].map((_,i)=>cur.m.map(r=>r[i]).reverse());for(const d of[0,-1,1,-2,2])if(!hit(m,cur.x+d,cur.y)){cur.m=m;cur.x+=d;break}}
+function mv(dx){if(!hit(cur.m,cur.x+dx,cur.y))cur.x+=dx}
+function down(){if(!hit(cur.m,cur.x,cur.y+1)){cur.y++;return true}lock();return false}
+function drop(){while(!hit(cur.m,cur.x,cur.y+1)){cur.y++;score+=2}lock()}
+function lock(){cur.m.forEach((r,i)=>r.forEach((v,j)=>{if(v&&cur.y+i>=0)bd[cur.y+i][cur.x+j]=cur.k}));let c=0;
+ for(let r=CH-1;r>=0;r--)if(bd[r].every(Boolean)){bd.splice(r,1);bd.unshift(Array(CW).fill(0));c++;r++}
+ if(c){lines+=c;score+=[0,100,300,500,800][c]*lvl;lvl=(lines/10|0)+1}spawn();hud()}
+function end(){over=true;if(score>best){best=score;localStorage.tet=best}hud();setTimeout(()=>modal('Game over',`Score: ${score} · Lines: ${lines}`,'Play again',init),300)}
+function hud(){$('sc').textContent=score;$('bs').textContent=best;$('lv').textContent=lvl;$('ln').textContent=lines}
+function cell(c,k,px,py,s,a=1){c.globalAlpha=a;c.fillStyle=COL[k];c.beginPath();c.roundRect(px+1,py+1,s-2,s-2,5);c.fill();c.fillStyle='rgba(255,255,255,.35)';c.fillRect(px+4,py+3,s-8,4);c.globalAlpha=1}
+function draw(){x.fillStyle='#fff';x.fillRect(0,0,300,600);x.strokeStyle='#e1ebff';x.lineWidth=1;for(let i=1;i<CW;i++){x.beginPath();x.moveTo(i*S,0);x.lineTo(i*S,600);x.stroke()}for(let i=1;i<CH;i++){x.beginPath();x.moveTo(0,i*S);x.lineTo(300,i*S);x.stroke()}
+ bd.forEach((r,i)=>r.forEach((k,j)=>k&&cell(x,k,j*S,i*S,S)));
+ let gy=cur.y;while(!hit(cur.m,cur.x,gy+1))gy++;
+ cur.m.forEach((r,i)=>r.forEach((v,j)=>{if(v){cell(x,cur.k,(cur.x+j)*S,(gy+i)*S,S,.22);cell(x,cur.k,(cur.x+j)*S,(cur.y+i)*S,S)}}));
+ n2.fillStyle='#fff';n2.fillRect(0,0,96,96);const m=nxt.m,o=(96-m[0].length*24)/2,oy=(96-m.length*24)/2;m.forEach((r,i)=>r.forEach((v,j)=>v&&cell(n2,nxt.k,o+j*24,oy+i*24,24)))}
+function loop(n){acc+=n-last;last=n;const iv=Math.max(90,800-(lvl-1)*70);while(acc>=iv&&!over){acc-=iv;down()}draw();if(!over)raf=requestAnimationFrame(loop)}
+function act(f){if(over)return;f();hud();draw()}
+const KA={ArrowLeft:()=>mv(-1),a:()=>mv(-1),ArrowRight:()=>mv(1),d:()=>mv(1),ArrowDown:()=>{if(down())score++},s:()=>{if(down())score++},ArrowUp:rot,w:rot,' ':drop};
+addEventListener('keydown',e=>{const k=e.key.length>1?e.key:e.key.toLowerCase();if(KA[k]){e.preventDefault();act(KA[k])}});
+[['bl',()=>mv(-1),1],['br',()=>mv(1),1],['bd',()=>{if(down())score++},1],['bt',rot],['bh',drop]].forEach(([id,f,rep])=>{const b=$(id);let iv;b.addEventListener('pointerdown',e=>{e.preventDefault();act(f);if(rep)iv=setInterval(()=>act(f),110)});['pointerup','pointerleave','pointercancel'].forEach(n=>b.addEventListener(n,()=>clearInterval(iv)))});
+$('new').onclick=()=>{init();$('new').blur()};init();
+</script>  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4G7JPGMPJH"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+gtag('js', new Date());
+gtag('config', 'G-4G7JPGMPJH', {
+  'send_page_view': true,
+  'anonymize_ip': true,
+  'allow_google_signals': false
+});
+</script>
+</body></html>

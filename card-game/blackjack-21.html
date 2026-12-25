@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blackjack 21 — GameHub</title>
+<meta name="description" content="Play Blackjack 21 free online. Real playing cards, hit or stand, beat the dealer. Instant play, no download.">
+<meta name="theme-color" content="#0a0000">
+<link rel="canonical" href="https://gamehub.modulelabs.in/blackjack/blackjack.html">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a0808'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' font-family='Arial' fill='%23ffd400'%3E%F0%9F%83%8F%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#080000;--panel:#1a0808;--red:#ff2d2d;--yellow:#ffd400;--orange:#ff6a00;--text:#fff4e8;--muted:#c9a39a;--line:rgba(255,45,45,.28);--r:16px;--green:#0c6b2a;--green2:#0a4f1f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100vh}
+body{background:radial-gradient(900px 500px at 12% -10%,rgba(255,45,45,.3),transparent 60%),radial-gradient(900px 500px at 88% 0%,rgba(255,212,0,.16),transparent 55%),linear-gradient(180deg,#080000,#120404 45%,#080000);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(255,45,45,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,45,45,.05) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(circle at 50% 30%,#000 0,transparent 75%);-webkit-mask-image:radial-gradient(circle at 50% 30%,#000 0,transparent 75%)}
+a{color:var(--yellow)}
+header{position:relative;z-index:1;text-align:center;padding:18px 16px 10px;border-bottom:1px solid var(--line)}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--yellow);text-decoration:none;font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px}
+header h1{margin:0;font-size:clamp(22px,5vw,34px);font-weight:900;letter-spacing:-.5px;text-transform:uppercase;background:linear-gradient(90deg,#ff2d2d,#ff6a00,#ffd400);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 18px rgba(255,45,45,.45))}
+main{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:16px 12px 40px}
+.table{background:radial-gradient(circle at 50% 20%,#14803a 0%,var(--green) 45%,var(--green2) 100%);border:6px solid #3a1f0f;border-radius:24px;padding:18px 14px;box-shadow:0 18px 44px rgba(0,0,0,.6),inset 0 0 60px rgba(0,0,0,.45);position:relative;overflow:hidden}
+.table::before{content:"";position:absolute;inset:8px;border:1px dashed rgba(255,212,0,.18);border-radius:18px;pointer-events:none}
+.seat{margin:8px 0 14px}
+.seat h2{margin:0 0 8px;font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--yellow);text-shadow:0 0 12px rgba(255,212,0,.4)}
+.hand{display:flex;flex-wrap:wrap;gap:8px;min-height:120px;align-items:center}
+.score-row{display:flex;align-items:center;gap:10px;margin-top:8px}
+.score{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(255,212,0,.35);font-size:13px;font-weight:800;letter-spacing:.6px;color:var(--yellow)}
+.card{position:relative;width:86px;height:124px;border-radius:10px;background:#fff;color:#111;box-shadow:0 8px 18px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.15);display:flex;flex-direction:column;justify-content:space-between;padding:6px 7px;font-weight:800;animation:deal .35s cubic-bezier(.2,.8,.3,1) both;flex:0 0 auto}
+@keyframes deal{from{opacity:0;transform:translateY(-18px) rotate(-6deg) scale(.92)}to{opacity:1;transform:none}}
+.card .corner{display:flex;flex-direction:column;align-items:center;line-height:1;font-size:14px}
+.card .corner.bottom{transform:rotate(180deg)}
+.card .rank{font-size:15px}
+.card .suit{font-size:15px}
+.card .center{position:absolute;inset:0;display:grid;place-items:center;font-size:38px;line-height:1}
+.card.red{color:#d40000}
+.card.black{color:#111}
+.card.back{background:repeating-linear-gradient(45deg,#7a0d0d 0 10px,#a11414 10px 20px);border:2px solid #ffd400;box-shadow:0 8px 18px rgba(0,0,0,.45),inset 0 0 0 3px rgba(255,212,0,.35)}
+.card.back::after{content:"♠";position:absolute;inset:0;display:grid;place-items:center;font-size:34px;color:rgba(255,212,0,.85);text-shadow:0 0 12px rgba(255,212,0,.6)}
+.card.back .corner,.card.back .center{display:none}
+.status{margin:14px auto 0;max-width:520px;text-align:center;padding:12px 16px;border-radius:12px;background:rgba(0,0,0,.45);border:1px solid rgba(255,212,0,.25);font-size:14px;font-weight:700;color:var(--text);min-height:46px;display:flex;align-items:center;justify-content:center}
+.status.win{border-color:rgba(57,255,20,.5);color:#9dff8a;box-shadow:0 0 22px rgba(57,255,20,.25)}
+.status.lose{border-color:rgba(255,45,45,.5);color:#ff8a8a;box-shadow:0 0 22px rgba(255,45,45,.25)}
+.status.push{border-color:rgba(255,212,0,.5);color:var(--yellow)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px auto 0}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border:none;border-radius:999px;background:linear-gradient(90deg,var(--yellow),var(--orange));color:#1a0000;font-weight:900;font-size:13px;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer;box-shadow:0 0 20px rgba(255,212,0,.45),0 3px 0 #b36b00;transition:transform .12s,box-shadow .12s,filter .18s;font-family:inherit}
+.btn:hover{filter:brightness(1.08);box-shadow:0 0 28px rgba(255,212,0,.7),0 5px 0 #b36b00}
+.btn:active{transform:translateY(2px);box-shadow:0 0 16px rgba(255,212,0,.5),0 1px 0 #b36b00}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
+.btn.ghost{background:rgba(26,8,8,.9);color:var(--yellow);border:1.5px solid var(--line);box-shadow:none}
+.btn.ghost:hover{background:#2a0a0a;box-shadow:0 0 18px rgba(255,45,45,.35)}
+.stats{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px auto 0;max-width:620px}
+.stats div{flex:1 1 90px;background:rgba(26,8,8,.85);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center;box-shadow:inset 0 0 20px rgba(255,45,45,.08)}
+.stats span{display:block;font-size:10px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+.stats b{display:block;font-size:clamp(16px,4vw,20px);font-weight:900;color:var(--yellow);text-shadow:0 0 12px rgba(255,212,0,.4)}
+footer{text-align:center;padding:14px 16px 22px;color:#9a6f66;font-size:12px;position:relative;z-index:1}
+footer a{color:var(--muted);text-decoration:none;margin:0 6px}
+footer a:hover{color:var(--yellow)}
+@media(max-width:640px){.card{width:64px;height:94px;border-radius:8px;padding:4px 5px}.card .corner{font-size:11px}.card .rank,.card .suit{font-size:12px}.card .center{font-size:28px}.card.back::after{font-size:26px}.hand{gap:6px;min-height:96px}}
+@media(max-width:380px){.card{width:54px;height:80px}.card .center{font-size:22px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../index.html">← Back to Games</a>
+  <h1>Blackjack 21</h1>
+</header>
+
+<main>
+  <div class="table">
+    <div class="seat">
+      <h2>Dealer</h2>
+      <div class="hand" id="dealerHand" aria-label="Dealer hand"></div>
+      <div class="score-row">
+        <span class="score" id="dealerScore">Score: —</span>
+      </div>
+    </div>
+
+    <div class="seat">
+      <h2>You</h2>
+      <div class="hand" id="playerHand" aria-label="Your hand"></div>
+      <div class="score-row">
+        <span class="score" id="playerScore">Score: —</span>
+      </div>
+    </div>
+
+    <div class="status" id="status" role="status" aria-live="polite">Press Deal to start.</div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="dealBtn" type="button">🃏 Deal</button>
+    <button class="btn ghost" id="hitBtn" type="button" disabled>Hit</button>
+    <button class="btn ghost" id="standBtn" type="button" disabled>Stand</button>
+  </div>
+
+  <div class="stats">
+    <div><span>Wins</span><b id="wins">0</b></div>
+    <div><span>Losses</span><b id="losses">0</b></div>
+    <div><span>Pushes</span><b id="pushes">0</b></div>
+    <div><span>Win %</span><b id="winPct">—</b></div>
+  </div>
+</main>
+
+<footer>
+  © <span id="y"></span> GameHub · <a href="/">Home</a> · <a href="feedback.html">Feedback</a>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  document.getElementById('y').textContent = new Date().getFullYear();
+
+  const SUITS = [
+    {s:'♠', c:'black'},
+    {s:'♥', c:'red'},
+    {s:'♦', c:'red'},
+    {s:'♣', c:'black'}
+  ];
+  const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+
+  const dealerHandEl = document.getElementById('dealerHand');
+  const playerHandEl = document.getElementById('playerHand');
+  const dealerScoreEl = document.getElementById('dealerScore');
+  const playerScoreEl = document.getElementById('playerScore');
+  const statusEl = document.getElementById('status');
+  const dealBtn = document.getElementById('dealBtn');
+  const hitBtn = document.getElementById('hitBtn');
+  const standBtn = document.getElementById('standBtn');
+  const winsEl = document.getElementById('wins');
+  const lossesEl = document.getElementById('losses');
+  const pushesEl = document.getElementById('pushes');
+  const winPctEl = document.getElementById('winPct');
+
+  const STATS_KEY = 'gamehub_blackjack_stats';
+  let stats = {wins:0, losses:0, pushes:0};
+  try{
+    const saved = localStorage.getItem(STATS_KEY);
+    if(saved) stats = JSON.parse(saved);
+  }catch(e){}
+
+  function saveStats(){
+    try{ localStorage.setItem(STATS_KEY, JSON.stringify(stats)); }catch(e){}
+    renderStats();
+  }
+  function renderStats(){
+    winsEl.textContent = stats.wins;
+    lossesEl.textContent = stats.losses;
+    pushesEl.textContent = stats.pushes;
+    const total = stats.wins + stats.losses + stats.pushes;
+    winPctEl.textContent = total ? Math.round((stats.wins / total) * 100) + '%' : '—';
+  }
+
+  let deck = [];
+  let player = [];
+  let dealer = [];
+  let inRound = false;
+  let dealerHidden = true;
+
+  function buildDeck(){
+    const d = [];
+    SUITS.forEach(function(suit){
+      RANKS.forEach(function(rank){
+        d.push({rank, suit:suit.s, color:suit.c});
+      });
+    });
+    // shuffle
+    for(let i = d.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = d[i]; d[i] = d[j]; d[j] = t;
+    }
+    return d;
+  }
+
+  function cardValue(card){
+    if(card.rank === 'A') return 11;
+    if(['K','Q','J'].includes(card.rank)) return 10;
+    return parseInt(card.rank, 10);
+  }
+
+  function handValue(hand){
+    let total = 0;
+    let aces = 0;
+    hand.forEach(function(c){
+      total += cardValue(c);
+      if(c.rank === 'A') aces++;
+    });
+    while(total > 21 && aces > 0){
+      total -= 10;
+      aces--;
+    }
+    return total;
+  }
+
+  function cardHTML(card, hidden){
+    if(hidden){
+      return '<div class="card back" aria-label="Hidden card"></div>';
+    }
+    return '<div class="card ' + card.color + '" aria-label="' + card.rank + ' of ' + card.suit + '">' +
+      '<div class="corner"><span class="rank">' + card.rank + '</span><span class="suit">' + card.suit + '</span></div>' +
+      '<div class="center">' + card.suit + '</div>' +
+      '<div class="corner bottom"><span class="rank">' + card.rank + '</span><span class="suit">' + card.suit + '</span></div>' +
+      '</div>';
+  }
+
+  function render(){
+    playerHandEl.innerHTML = player.map(function(c){ return cardHTML(c, false); }).join('');
+    dealerHandEl.innerHTML = dealer.map(function(c, i){
+      return cardHTML(c, dealerHidden && i === 1);
+    }).join('');
+
+    playerScoreEl.textContent = 'Score: ' + (player.length ? handValue(player) : '—');
+    if(dealerHidden && dealer.length){
+      const visible = dealer[0] ? cardValue(dealer[0]) : 0;
+      dealerScoreEl.textContent = 'Score: ' + visible + ' + ?';
+    } else {
+      dealerScoreEl.textContent = 'Score: ' + (dealer.length ? handValue(dealer) : '—');
+    }
+  }
+
+  function setStatus(text, cls){
+    statusEl.textContent = text;
+    statusEl.className = 'status' + (cls ? ' ' + cls : '');
+  }
+
+  function deal(){
+    deck = buildDeck();
+    player = [deck.pop(), deck.pop()];
+    dealer = [deck.pop(), deck.pop()];
+    inRound = true;
+    dealerHidden = true;
+    render();
+    setStatus('Your turn. Hit or Stand?', '');
+    dealBtn.disabled = true;
+    hitBtn.disabled = false;
+    standBtn.disabled = false;
+
+    const pv = handValue(player);
+    if(pv === 21){
+      setTimeout(function(){ stand(); }, 350);
+    }
+  }
+
+  function hit(){
+    if(!inRound) return;
+    player.push(deck.pop());
+    render();
+    const pv = handValue(player);
+    if(pv > 21){
+      endRound('lose', 'Bust! You went over 21.');
+    } else if(pv === 21){
+      stand();
+    }
+  }
+
+  function stand(){
+    if(!inRound) return;
+    hitBtn.disabled = true;
+    standBtn.disabled = true;
+    dealerHidden = false;
+    render();
+
+    const pv = handValue(player);
+    let dv = handValue(dealer);
+
+    function dealerPlay(){
+      if(dv < 17 && deck.length){
+        dealer.push(deck.pop());
+        dv = handValue(dealer);
+        render();
+        setTimeout(dealerPlay, 500);
+      } else {
+        finish(pv, dv);
+      }
+    }
+    setTimeout(dealerPlay, 450);
+  }
+
+  function finish(pv, dv){
+    if(dv > 21){
+      endRound('win', 'Dealer busts! You win 🎉');
+    } else if(pv > dv){
+      endRound('win', 'You win! ' + pv + ' vs ' + dv);
+    } else if(pv < dv){
+      endRound('lose', 'Dealer wins. ' + dv + ' vs ' + pv);
+    } else {
+      endRound('push', 'Push! Both have ' + pv);
+    }
+  }
+
+  function endRound(result, msg){
+    inRound = false;
+    dealerHidden = false;
+    render();
+    if(result === 'win'){ stats.wins++; setStatus(msg, 'win'); }
+    else if(result === 'lose'){ stats.losses++; setStatus(msg, 'lose'); }
+    else { stats.pushes++; setStatus(msg, 'push'); }
+    saveStats();
+    dealBtn.disabled = false;
+    hitBtn.disabled = true;
+    standBtn.disabled = true;
+    dealBtn.textContent = '🃏 Deal Again';
+  }
+
+  dealBtn.addEventListener('click', deal);
+  hitBtn.addEventListener('click', hit);
+  standBtn.addEventListener('click', stand);
+
+  renderStats();
+  render();
+})();
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4G7JPGMPJH"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+gtag('js', new Date());
+gtag('config', 'G-4G7JPGMPJH', {
+  'send_page_view': true,
+  'anonymize_ip': true,
+  'allow_google_signals': false
+});
+</script>
+</body>
+</html>

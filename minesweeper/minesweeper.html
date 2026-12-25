@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Minesweeper – Play Games</title><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="minesweeper.css"></head><body><header class="bar"><a href="../index.html">← Games</a><h1>Minesweeper</h1><button class="btn alt sm" id="new">New</button></header><main><div class="stats"><div class="stat"><small>MINES</small><b id="mc">10</b></div><div class="stat"><small>TIME</small><b id="tm">0</b></div><div class="stat"><small>BEST</small><b id="bs">–</b></div></div><div class="row"><select id="lv"><option value="9,9,10">Easy 9×9</option><option value="12,12,22">Medium 12×12</option><option value="16,16,40">Hard 16×16</option></select><button class="btn alt sm" id="fl">🚩 Flag mode: Off</button></div><div id="board"></div><p class="hint">Tap to open · long-press (or Flag mode / right-click) to flag a mine.</p></main><div class="modal" id="modal"><div><h2 id="mt"></h2><p id="mp"></p><button class="btn" id="mb">Play again</button></div></div><script>
+const $=i=>document.getElementById(i);
+function modal(t,p,l,cb){$('mt').textContent=t;$('mp').textContent=p;$('mb').textContent=l;$('modal').classList.add('show');$('mb').onclick=()=>{$('modal').classList.remove('show');cb()}}
+const B=$('board');let C,R,MN,cells,started,over,flagMode=false,timer,t,opened,flags,lf,lp;
+function init(){[C,R,MN]=$('lv').value.split(',').map(Number);cells=Array.from({length:R*C},()=>({m:0,o:0,f:0,n:0}));started=over=false;opened=flags=t=0;clearInterval(timer);$('tm').textContent=0;
+ const bt=localStorage['ms'+$('lv').value];$('bs').textContent=bt?bt+'s':'–';
+ B.style.gridTemplateColumns=`repeat(${C},1fr)`;B.innerHTML='';
+ cells.forEach((c,i)=>{const b=document.createElement('button');b.className='c';
+  b.onpointerdown=e=>{if(e.button===2){flag(i);return}lf=0;clearTimeout(lp);lp=setTimeout(()=>{lf=1;flag(i)},420)};
+  b.onpointerup=b.onpointerleave=()=>clearTimeout(lp);
+  b.onclick=()=>{if(lf){lf=0;return}tap(i)};b.oncontextmenu=e=>e.preventDefault();B.appendChild(b)});
+ paint()}
+function nb(i){const r=i/C|0,c=i%C,a=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const y=r+dr,x=c+dc;if((dr||dc)&&y>=0&&y<R&&x>=0&&x<C)a.push(y*C+x)}return a}
+function place(s){const ban=[s,...nb(s)];let k=0;while(k<MN){const i=Math.random()*R*C|0;if(!cells[i].m&&!ban.includes(i)){cells[i].m=1;k++}}cells.forEach((c,i)=>c.n=nb(i).filter(j=>cells[j].m).length)}
+function flag(i){if(over)return;const c=cells[i];if(c.o)return;c.f=!c.f;flags+=c.f?1:-1;paint()}
+function tap(i){if(over)return;if(flagMode)return flag(i);const c=cells[i];if(c.f||c.o)return;
+ if(!started){started=true;place(i);timer=setInterval(()=>$('tm').textContent=++t,1000)}
+ const st=[i];while(st.length){const j=st.pop(),d=cells[j];if(d.o||d.f)continue;d.o=1;opened++;if(d.m)return lose();if(!d.n)nb(j).forEach(k=>st.push(k))}
+ paint();if(opened===R*C-MN)win()}
+function lose(){over=true;clearInterval(timer);cells.forEach(c=>{if(c.m&&!c.f)c.o=1});paint();setTimeout(()=>modal('Boom! 💥','You hit a mine.','Try again',init),500)}
+function win(){over=true;clearInterval(timer);cells.forEach(c=>{if(c.m)c.f=1});flags=MN;paint();const k='ms'+$('lv').value;if(!localStorage[k]||t<localStorage[k])localStorage[k]=t;$('bs').textContent=localStorage[k]+'s';setTimeout(()=>modal('You cleared it! 🎉',`Time: ${t}s`,'Play again',init),400)}
+function paint(){cells.forEach((c,i)=>{const b=B.children[i];b.className='c'+(c.o?' o':'')+(c.o&&c.m?' m':'')+(c.o&&c.n&&!c.m?' n'+c.n:'');b.textContent=c.o?(c.m?'💣':c.n||''):c.f?'🚩':''});$('mc').textContent=MN-flags}
+$('lv').onchange=init;$('fl').onclick=()=>{flagMode=!flagMode;$('fl').classList.toggle('on',flagMode);$('fl').textContent='🚩 Flag mode: '+(flagMode?'On':'Off')};
+$('new').onclick=()=>{init();$('new').blur()};init();
+</script>  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4G7JPGMPJH"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+gtag('js', new Date());
+gtag('config', 'G-4G7JPGMPJH', {
+  'send_page_view': true,
+  'anonymize_ip': true,
+  'allow_google_signals': false
+});
+</script>
+</body></html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Endless Runner – Play Games</title><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="runner.css"></head><body><header class="bar"><a href="../index.html">← Games</a><h1>Endless Runner</h1><button class="btn alt sm" id="new">New</button></header><main><div class="stats"><div class="stat"><small>SCORE</small><b id="sc">0</b></div><div class="stat"><small>BEST</small><b id="bs">0</b></div></div><canvas class="cvs" id="cv" width="720" height="270"></canvas><div class="legend"><span>⬆ Tap top / Space = Jump</span><span>⬇ Hold bottom / ↓ = Slide</span></div><p class="hint">Jump over crates, slide under drones. You get faster over time!</p></main><div class="modal" id="modal"><div><h2 id="mt"></h2><p id="mp"></p><button class="btn" id="mb">Play again</button></div></div><script>
+const $=i=>document.getElementById(i);
+function modal(t,p,l,cb){$('mt').textContent=t;$('mp').textContent=p;$('mb').textContent=l;$('modal').classList.add('show');$('mb').onclick=()=>{$('modal').classList.remove('show');cb()}}
+const cv=$('cv'),x=cv.getContext('2d'),W=720,H=270,GY=225;
+let p,obs,score,sp,st,raf,last,t,d,nO,duck,best=+localStorage.run||0;
+function init(){cancelAnimationFrame(raf);p={y:0,v:0};obs=[];score=0;sp=300;st=0;t=0;d=0;nO=.8;duck=false;hud();draw()}
+function hud(){$('sc').textContent=score|0;$('bs').textContent=best|0}
+function startL(){st=1;last=performance.now();raf=requestAnimationFrame(loop)}
+function jump(){if(st===2)return;if(st===0)startL();if(p.y===0)p.v=820}
+function loop(n){const dt=Math.min(.035,(n-last)/1000);last=n;t+=dt;sp=Math.min(720,sp+9*dt);d+=sp*dt;score+=sp*dt/12;
+ p.v-=(duck&&p.y>0?4200:2300)*dt;p.y+=p.v*dt;if(p.y<=0){p.y=0;p.v=0}
+ nO-=dt;if(nO<=0){nO=.8+Math.random()*.9;if(score>120&&Math.random()<.4)obs.push({x:W+20,w:46,h:30,y:GY-68,a:1});else{const h=34+(Math.random()*26|0);obs.push({x:W+20,w:22+(Math.random()*20|0),h,y:GY-h})}}
+ obs.forEach(o=>o.x-=sp*dt);obs=obs.filter(o=>o.x>-60);
+ const h=duck&&p.y===0?26:52,px=74,py=GY-p.y-h;
+ const dead=obs.some(o=>px<o.x+o.w&&px+26>o.x&&py+3<o.y+o.h&&py+h-3>o.y);
+ hud();draw();if(dead){st=2;if(score>best){best=score;localStorage.run=best|0}hud();return setTimeout(()=>modal('Crashed! 💥',`Distance: ${score|0} m`,'Run again',init),400)}
+ raf=requestAnimationFrame(loop)}
+function draw(){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#bcd8ff');g.addColorStop(1,'#fff');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle='#d3e3ff';for(let i=-1;i<7;i++){const bx=i*150-(d*.12%150);x.beginPath();x.moveTo(bx,GY);x.lineTo(bx+75,GY-90);x.lineTo(bx+150,GY);x.fill()}
+ x.fillStyle='rgba(255,255,255,.95)';for(let i=0;i<4;i++){const cx=((i*230-d*.25)%920+920)%920-100,cy=40+(i%2)*40;x.beginPath();x.arc(cx,cy,18,0,7);x.arc(cx+20,cy+5,14,0,7);x.arc(cx-18,cy+6,12,0,7);x.fill()}
+ x.fillStyle='#0a2a6b';x.fillRect(0,GY,W,H-GY);x.fillStyle='#1e6bff';for(let i=-1;i<20;i++)x.fillRect(i*40-(d%40),GY+10,22,4);
+ obs.forEach(o=>{if(o.a){x.fillStyle='#ff5d73';x.beginPath();x.ellipse(o.x+23,o.y+18,23,11,0,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(o.x+23,o.y+16,5,0,7);x.fill();x.strokeStyle='#0a2a6b';x.lineWidth=3;x.beginPath();x.moveTo(o.x+23-16*Math.cos(t*30),o.y+4);x.lineTo(o.x+23+16*Math.cos(t*30),o.y+4);x.stroke()}
+  else{x.fillStyle='#1e6bff';x.beginPath();x.roundRect(o.x,o.y,o.w,o.h,5);x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(o.x+4,o.y+4);x.lineTo(o.x+o.w-4,o.y+o.h-4);x.moveTo(o.x+o.w-4,o.y+4);x.lineTo(o.x+4,o.y+o.h-4);x.stroke()}});
+ const dk=duck&&p.y===0,h=dk?26:52,py=GY-p.y-h;
+ if(!dk&&p.y===0){const l=Math.sin(t*22)*5;x.fillStyle='#0a2a6b';x.fillRect(77+l,GY-9,9,9);x.fillRect(89-l,GY-9,9,9)}
+ x.fillStyle='#1e6bff';x.beginPath();x.roundRect(74,py+(dk?6:16),26,h-(dk?6:16)-(dk?0:8),7);x.fill();
+ x.fillStyle='#fff';x.strokeStyle='#0a2a6b';x.lineWidth=2.5;x.beginPath();x.arc(88,py+(dk?7:9),9,0,7);x.fill();x.stroke();
+ x.fillStyle='#29c5f6';x.fillRect(89,py+(dk?4:6),10,5);
+ if(st===0){x.fillStyle='rgba(10,42,107,.85)';x.font='bold 22px system-ui';x.textAlign='center';x.fillText('Tap top to jump · hold bottom to slide',W/2,100)}}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();const r=cv.getBoundingClientRect();if((e.clientY-r.top)/r.height<.55)jump();else{duck=true;if(st===0)startL()}});
+['pointerup','pointerleave','pointercancel'].forEach(n=>cv.addEventListener(n,()=>duck=false));
+addEventListener('keydown',e=>{if(['ArrowUp','w',' '].includes(e.key)){e.preventDefault();jump()}if(['ArrowDown','s'].includes(e.key)){e.preventDefault();duck=true;if(st===0)startL()}});
+addEventListener('keyup',e=>{if(['ArrowDown','s'].includes(e.key))duck=false});
+$('new').onclick=()=>{init();$('new').blur()};init();
+</script>  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4G7JPGMPJH"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+gtag('js', new Date());
+gtag('config', 'G-4G7JPGMPJH', {
+  'send_page_view': true,
+  'anonymize_ip': true,
+  'allow_google_signals': false
+});
+</script>
+</body></html>

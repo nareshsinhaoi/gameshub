@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2048 – Play Games</title><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="2048.css"></head><body><header class="bar"><a href="../index.html">← Games</a><h1>2048</h1><button class="btn alt sm" id="new">New</button></header><main><div class="stats"><div class="stat"><small>SCORE</small><b id="sc">0</b></div><div class="stat"><small>BEST</small><b id="bs">0</b></div></div><div id="board"></div><p class="hint">Swipe or use arrow keys / WASD. Merge equal tiles to reach 2048!</p></main><div class="modal" id="modal"><div><h2 id="mt"></h2><p id="mp"></p><button class="btn" id="mb">Play again</button></div></div><script>
+const $=i=>document.getElementById(i);
+function modal(t,p,l,cb){$('mt').textContent=t;$('mp').textContent=p;$('mb').textContent=l;$('modal').classList.add('show');$('mb').onclick=()=>{$('modal').classList.remove('show');cb()}}
+let g,score,nw=-1,won,best=+localStorage.g2048||0;const B=$('board');
+function init(){g=Array(16).fill(0);score=0;won=false;add();add();render()}
+function add(){const e=[];g.forEach((v,i)=>v||e.push(i));if(e.length){nw=e[Math.random()*e.length|0];g[nw]=Math.random()<.9?2:4}}
+function render(){B.innerHTML=g.map((v,i)=>`<div class="t v${v>2048?'x':v}${i===nw?' n':''}">${v||''}</div>`).join('');nw=-1;if(score>best){best=score;localStorage.g2048=best}$('sc').textContent=score;$('bs').textContent=best}
+function line(a){const r=a.filter(Boolean);for(let i=0;i<r.length-1;i++)if(r[i]===r[i+1]){r[i]*=2;score+=r[i];r.splice(i+1,1)}while(r.length<4)r.push(0);return r}
+function move(d){let ch=0;for(let i=0;i<4;i++){const k=[0,1,2,3].map(j=>d<2?i*4+j:j*4+i);if(d%2)k.reverse();const r=line(k.map(x=>g[x]));k.forEach((x,j)=>{if(g[x]!==r[j])ch=1;g[x]=r[j]})}if(ch){add();render();check()}}
+function can(){return g.includes(0)||g.some((v,i)=>(i%4<3&&v===g[i+1])||(i<12&&v===g[i+4]))}
+function check(){if(!won&&g.includes(2048)){won=true;modal('You made 2048! 🎉','Keep going or start over.','Keep playing',()=>{})}else if(!can())modal('Game over',`Score: ${score}`,'Try again',init)}
+const K={ArrowLeft:0,a:0,ArrowRight:1,d:1,ArrowUp:2,w:2,ArrowDown:3,s:3};
+addEventListener('keydown',e=>{const k=e.key.length>1?e.key:e.key.toLowerCase();if(k in K){e.preventDefault();move(K[k])}});
+let sx,sy;B.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+B.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<25)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?1:0):(dy>0?3:2))});
+$('new').onclick=()=>{init();$('new').blur()};init();
+</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-4G7JPGMPJH"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+gtag('js', new Date());
+gtag('config', 'G-4G7JPGMPJH', {
+  'send_page_view': true,
+  'anonymize_ip': true,
+  'allow_google_signals': false
+});
+</script></body></html>

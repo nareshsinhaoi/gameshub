@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snap! — GameHub</title>
+<meta name="description" content="Play Snap card game free online. Fast reactions, two players, instant play.">
+<meta name="theme-color" content="#0a0000">
+<link rel="canonical" href="https://gamehub.modulelabs.in/snap/snap.html">
+<style>
+:root{--bg:#080000;--panel:#1a0808;--red:#ff2d2d;--yellow:#ffd400;--orange:#ff6a00;--text:#fff4e8;--muted:#c9a39a;--line:rgba(255,45,45,.28);--r:14px;--green:#0c6b2a;--green2:#0a4f1f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100vh}
+body{background:radial-gradient(900px 500px at 12% -10%,rgba(255,45,45,.3),transparent 60%),radial-gradient(900px 500px at 88% 0%,rgba(255,212,0,.16),transparent 55%),linear-gradient(180deg,#080000,#120404 45%,#080000);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5;overflow-x:hidden}
+a{color:var(--yellow)}
+header{position:relative;z-index:1;text-align:center;padding:14px 16px 8px;border-bottom:1px solid var(--line)}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--yellow);text-decoration:none;font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px}
+header h1{margin:0;font-size:clamp(20px,5vw,32px);font-weight:900;letter-spacing:-.5px;text-transform:uppercase;background:linear-gradient(90deg,#ff2d2d,#ff6a00,#ffd400);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 18px rgba(255,45,45,.45))}
+main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:14px 12px 40px}
+.scoreboard{display:flex;gap:10px;justify-content:center;margin-bottom:14px}
+.score{flex:1;max-width:180px;background:rgba(26,8,8,.85);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;box-shadow:inset 0 0 20px rgba(255,45,45,.08)}
+.score span{display:block;font-size:10px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+.score b{display:block;font-size:24px;font-weight:900;color:var(--yellow);text-shadow:0 0 12px rgba(255,212,0,.4)}
+.table{background:radial-gradient(circle at 50% 20%,#14803a 0%,var(--green) 45%,var(--green2) 100%);border:6px solid #3a1f0f;border-radius:20px;padding:20px 14px;box-shadow:0 18px 44px rgba(0,0,0,.6),inset 0 0 60px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
+.pile{width:100px;height:144px;border-radius:10px;border:1.5px dashed rgba(255,212,0,.35);display:flex;align-items:center;justify-content:center;position:relative;color:rgba(255,212,0,.55);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.pile.occupied{border-style:solid;border-color:transparent}
+.center{width:120px;height:168px;position:relative;flex:0 0 auto}
+.center .card{position:absolute;inset:0;width:100%;height:100%}
+.card{border-radius:10px;background:#fff;color:#111;box-shadow:0 8px 18px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.15);display:flex;flex-direction:column;justify-content:space-between;padding:6px 7px;font-weight:800;animation:deal .3s cubic-bezier(.2,.8,.3,1) both}
+@keyframes deal{from{opacity:0;transform:translateY(-16px) rotate(-6deg) scale(.9)}to{opacity:1;transform:none}}
+.card.red{color:#d40000}
+.card.black{color:#111}
+.card.back{background:repeating-linear-gradient(45deg,#7a0d0d 0 10px,#a11414 10px 20px);border:2px solid #ffd400}
+.card.back::after{content:"♠";position:absolute;inset:0;display:grid;place-items:center;font-size:30px;color:rgba(255,212,0,.85)}
+.card .corner{display:flex;flex-direction:column;align-items:center;line-height:1;font-size:13px}
+.card .corner.bottom{transform:rotate(180deg)}
+.card .center-suit{position:absolute;inset:0;display:grid;place-items:center;font-size:38px;line-height:1}
+.msg{margin:14px auto 0;text-align:center;padding:10px 16px;border-radius:12px;background:rgba(0,0,0,.45);border:1px solid rgba(255,212,0,.25);font-size:14px;font-weight:700;max-width:480px;min-height:42px;display:flex;align-items:center;justify-content:center}
+.msg.snap{border-color:rgba(57,255,20,.6);color:#9dff8a;box-shadow:0 0 22px rgba(57,255,20,.3)}
+.actions{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border:none;border-radius:999px;background:linear-gradient(90deg,var(--yellow),var(--orange));color:#1a0000;font-weight:900;font-size:13px;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer;box-shadow:0 0 20px rgba(255,212,0,.45),0 3px 0 #b36b00;transition:transform .12s,box-shadow .12s,filter .18s;font-family:inherit}
+.btn:hover{filter:brightness(1.08);box-shadow:0 0 28px rgba(255,212,0,.7),0 5px 0 #b36b00}
+.btn:active{transform:translateY(2px);box-shadow:0 0 16px rgba(255,212,0,.5),0 1px 0 #b36b00}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:rgba(26,8,8,.9);color:var(--yellow);border:1.5px solid var(--line);box-shadow:none}
+footer{text-align:center;padding:14px 16px 22px;color:#9a6f66;font-size:12px}
+footer a{color:var(--muted);text-decoration:none;margin:0 6px}
+footer a:hover{color:var(--yellow)}
+@media(max-width:520px){.pile{width:78px;height:112px}.center{width:96px;height:134px}.card .center-suit{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../index.html">← Back to Games</a>
+  <h1>Snap!</h1>
+</header>
+<main>
+  <div class="scoreboard">
+    <div class="score"><span>You</span><b id="p1">0</b></div>
+    <div class="score"><span>CPU</span><b id="p2">0</b></div>
+  </div>
+
+  <div class="table">
+    <div class="pile" id="pile1">Your pile</div>
+    <div class="center" id="center"></div>
+    <div class="pile" id="pile2">CPU pile</div>
+  </div>
+
+  <div class="msg" id="msg" role="status" aria-live="polite">Click "Flip Card" to start!</div>
+
+  <div class="actions">
+    <button class="btn" id="flipBtn" type="button">🃏 Flip Card</button>
+    <button class="btn" id="snapBtn" type="button" disabled>⚡ Snap!</button>
+    <button class="btn ghost" id="resetBtn" type="button">🔄 New Game</button>
+  </div>
+</main>
+<footer>© <span id="y"></span> GameHub · <a href="/">Home</a> · <a href="feedback.html">Feedback</a></footer>
+
+<script>
+(function(){
+  'use strict';
+  document.getElementById('y').textContent = new Date().getFullYear();
+
+  const SUITS = [{s:'♠',c:'black'},{s:'♥',c:'red'},{s:'♦',c:'red'},{s:'♣',c:'black'}];
+  const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+
+  const centerEl = document.getElementById('center');
+  const msgEl = document.getElementById('msg');
+  const flipBtn = document.getElementById('flipBtn');
+  const snapBtn = document.getElementById('snapBtn');
+  const p1El = document.getElementById('p1');
+  const p2El = document.getElementById('p2');
+  const pile1 = document.getElementById('pile1');
+  const pile2 = document.getElementById('pile2');
+
+  let deck = [], current = null, p1Score = 0, p2Score = 0;
+  let snapWindow = false, snapTimer = null, gameOver = false;
+
+  function shuffle(a){
+    for(let i = a.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function buildDeck(){
+    const d = [];
+    SUITS.forEach(function(suit){
+      RANKS.forEach(function(rank){
+        d.push({rank, suit:suit.s, color:suit.c});
+      });
+    });
+    return shuffle(d);
+  }
+
+  function cardHTML(card, hidden){
+    if(hidden) return '<div class="card back"></div>';
+    return '<div class="card ' + card.color + '">' +
+      '<div class="corner"><span>' + card.rank + '</span><span>' + card.suit + '</span></div>' +
+      '<div class="center-suit">' + card.suit + '</div>' +
+      '<div class="corner bottom"><span>' + card.rank + '</span><span>' + card.suit + '</span></div>' +
+      '</div>';
+  }
+
+  function setMsg(text, snap){
+    msgEl.textContent = text;
+    msgEl.className = 'msg' + (snap ? ' snap' : '');
+  }
+
+  function newGame(){
+    deck = buildDeck();
+    current = null;
+    p1Score = 0; p2Score = 0;
+    p1El.textContent = '0';
+    p2El.textContent = '0';
+    gameOver = false;
+    snapWindow = false;
+    snapBtn.disabled = true;
+    flipBtn.disabled = false;
+    if(snapTimer) clearTimeout(snapTimer);
+    centerEl.innerHTML = '';
+    pile1.classList.remove('occupied');
+    pile2.classList.remove('occupied');
+    setMsg('Click "Flip Card" to start!', false);
+  }
+
+  function flip(){
+    if(gameOver) return;
+    if(!deck.length){
+      endGame();
+      return;
+    }
+    snapWindow = false;
+    snapBtn.disabled = true;
+    if(snapTimer) clearTimeout(snapTimer);
+
+    const card = deck.pop();
+    current = card;
+    centerEl.innerHTML = cardHTML(card, false);
+    pile1.classList.add('occupied');
+    pile2.classList.add('occupied');
+    setMsg('Card: ' + card.rank + card.suit + ' — was it a match?', false);
+
+    // check if previous card matches (we need prev card)
+    if(window.__prevCard && window.__prevCard.rank === card.rank){
+      snapWindow = true;
+      snapBtn.disabled = false;
+      setMsg('⚡ SNAP! Rank matches — click Snap within 1.5s!', true);
+      snapTimer = setTimeout(function(){
+        if(snapWindow && !gameOver){
+          snapWindow = false;
+          snapBtn.disabled = true;
+          p2Score++;
+          p2El.textContent = p2Score;
+          setMsg('CPU snapped first! CPU +1', false);
+        }
+      }, 1500);
+    }
+    window.__prevCard = card;
+  }
+
+  function snap(){
+    if(!snapWindow || gameOver) return;
+    snapWindow = false;
+    snapBtn.disabled = true;
+    if(snapTimer) clearTimeout(snapTimer);
+    p1Score++;
+    p1El.textContent = p1Score;
+    setMsg('⚡ You snapped! +1', true);
+  }
+
+  function endGame(){
+    gameOver = true;
+    flipBtn.disabled = true;
+    snapBtn.disabled = true;
+    let msg;
+    if(p1Score > p2Score) msg = '🏆 You win! ' + p1Score + ' – ' + p2Score;
+    else if(p1Score < p2Score) msg = 'CPU wins. ' + p2Score + ' – ' + p1Score;
+    else msg = 'Tie game! ' + p1Score + ' – ' + p2Score;
+    setMsg(msg, p1Score > p2Score);
+  }
+
+  flipBtn.addEventListener('click', flip);
+  snapBtn.addEventListener('click', snap);
+  document.getElementById('resetBtn').addEventListener('click', newGame);
+
+  newGame();
+})();
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4G7JPGMPJH"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+gtag('js', new Date());
+gtag('config', 'G-4G7JPGMPJH', {
+  'send_page_view': true,
+  'anonymize_ip': true,
+  'allow_google_signals': false
+});
+</script>
+</body>
+</html>

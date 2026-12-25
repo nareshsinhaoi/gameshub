@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Wordle Quest — Arcane Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0b0a1a;
+    --bg-mid: #151233;
+    --bg-glow: #2a1f5e;
+    --panel: rgba(24, 20, 58, 0.78);
+    --panel-border: rgba(138, 118, 255, 0.28);
+    --tile-bg: rgba(46, 42, 92, 0.85);
+    --tile-border: rgba(120, 105, 210, 0.35);
+    --tile-text: #f2eeff;
+    --correct: #35c96b;
+    --correct-glow: rgba(53, 201, 107, 0.55);
+    --present: #f5b92e;
+    --present-glow: rgba(245, 185, 46, 0.55);
+    --absent: #3a3760;
+    --absent-text: #8d88b8;
+    --accent: #8a76ff;
+    --accent-glow: rgba(138, 118, 255, 0.5);
+    --gold: #ffcf4d;
+    --danger: #ff4d6d;
+    --text: #efeaff;
+    --muted: #9a93c9;
+    --toggle-on: #2ecc71;
+    --toggle-off: #3a3760;
+    --panel-bg: #191d30;
+    --divider: rgba(255,255,255,0.08);
+  }
+
+  html.light-mode {
+    --bg-deep: #f2f0ff;
+    --bg-mid: #e6e1ff;
+    --bg-glow: #d4ccff;
+    --panel: rgba(255, 255, 255, 0.85);
+    --panel-border: rgba(110, 90, 220, 0.25);
+    --tile-bg: rgba(255, 255, 255, 0.95);
+    --tile-border: rgba(120, 105, 210, 0.4);
+    --tile-text: #1c1638;
+    --absent: #d8d4ee;
+    --absent-text: #6b6592;
+    --text: #1c1638;
+    --muted: #5e5887;
+    --toggle-off: #c5c0df;
+    --panel-bg: #ffffff;
+    --divider: rgba(28, 22, 56, 0.1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+
+  body {
+    font-family: 'Nunito', system-ui, sans-serif;
+    background: var(--bg-deep);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    overflow-x: hidden;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    position: relative;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  /* ---------- Animated background ---------- */
+  .bg-scene {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 18%, var(--bg-glow) 0%, transparent 55%),
+      radial-gradient(circle at 15% 80%, #1b2a5e 0%, transparent 50%),
+      radial-gradient(circle at 85% 75%, #3a1d52 0%, transparent 50%),
+      linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+  }
+
+  html.light-mode .bg-scene {
+    background:
+      radial-gradient(circle at 50% 18%, #dfd6ff 0%, transparent 55%),
+      radial-gradient(circle at 15% 80%, #cfe0ff 0%, transparent 50%),
+      radial-gradient(circle at 85% 75%, #f0d6ff 0%, transparent 50%),
+      linear-gradient(180deg, #f6f4ff 0%, #ebe6ff 45%, #f6f4ff 100%);
+  }
+
+  .bg-scene::before {
+    content: "";
+    position: absolute;
+    inset: -40%;
+    background: conic-gradient(from 0deg,
+      transparent 0deg,
+      rgba(138, 118, 255, 0.08) 60deg,
+      transparent 120deg,
+      rgba(255, 207, 77, 0.05) 200deg,
+      transparent 280deg);
+    animation: slowSpin 40s linear infinite;
+  }
+
+  @keyframes slowSpin { to { transform: rotate(360deg); } }
+
+  .bg-scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(2px 2px at 20% 30%, rgba(255,255,255,0.55), transparent),
+      radial-gradient(1.5px 1.5px at 70% 15%, rgba(180,160,255,0.55), transparent),
+      radial-gradient(2px 2px at 85% 55%, rgba(255,207,77,0.4), transparent),
+      radial-gradient(1.5px 1.5px at 35% 75%, rgba(255,255,255,0.4), transparent),
+      radial-gradient(2px 2px at 55% 90%, rgba(138,118,255,0.45), transparent),
+      radial-gradient(1.5px 1.5px at 10% 60%, rgba(255,255,255,0.35), transparent);
+    animation: twinkle 5s ease-in-out infinite alternate;
+  }
+
+  @keyframes twinkle { from { opacity: 0.55; } to { opacity: 1; } }
+
+  html.no-animations .bg-scene::before,
+  html.no-animations .bg-scene::after { animation: none !important; }
+  html.no-animations .tile,
+  html.no-animations .row,
+  html.no-animations .modal,
+  html.no-animations .toast,
+  html.no-animations .orb-btn,
+  html.no-animations .key,
+  html.no-animations .submit-btn,
+  html.no-animations .hint-btn,
+  html.no-animations .pause-panel { animation: none !important; transition: none !important; }
+
+  /* ---------- App shell ---------- */
+  .app {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 430px;
+    padding: 14px 14px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar { display: flex; align-items: center; gap: 8px; }
+
+  .orb-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1.5px solid var(--panel-border);
+    background: linear-gradient(160deg, rgba(58,48,120,0.9), rgba(28,22,66,0.9));
+    color: var(--text);
+    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow:
+      0 0 0 3px rgba(10, 8, 26, 0.6),
+      0 4px 14px rgba(0,0,0,0.55),
+      inset 0 1px 0 rgba(255,255,255,0.14);
+    transition: transform 0.15s, box-shadow 0.2s;
+  }
+
+  html.light-mode .orb-btn {
+    background: linear-gradient(160deg, #ffffff, #e8e3ff);
+    box-shadow: 0 4px 14px rgba(80,60,160,0.18), inset 0 1px 0 #fff;
+  }
+
+  .orb-btn:hover {
+    transform: translateY(-1px) scale(1.03);
+    box-shadow:
+      0 0 0 3px rgba(10, 8, 26, 0.6),
+      0 0 18px var(--accent-glow),
+      inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+  .orb-btn:active { transform: scale(0.95); }
+
+  .level-pill {
+    flex: 1;
+    height: 44px;
+    border-radius: 24px;
+    border: 1.5px solid var(--panel-border);
+    background: linear-gradient(160deg, rgba(44,36,98,0.92), rgba(22,17,54,0.92));
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.1),
+      0 6px 16px rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-weight: 800;
+    font-family: 'Cinzel', serif;
+    letter-spacing: 1px;
+    font-size: 0.95rem;
+  }
+
+  html.light-mode .level-pill {
+    background: linear-gradient(160deg, #ffffff, #ebe6ff);
+    box-shadow: 0 6px 16px rgba(80,60,160,0.15);
+  }
+
+  .level-pill .sep { width: 1px; height: 20px; background: rgba(255,255,255,0.16); }
+  html.light-mode .level-pill .sep { background: rgba(28,22,56,0.15); }
+
+  .coin {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--gold);
+    text-shadow: 0 0 10px rgba(255, 207, 77, 0.55);
+  }
+  html.light-mode .coin { color: #b8860b; text-shadow: none; }
+
+  .coin-orb {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff3b8, #ffcf4d 45%, #b9821a 100%);
+    box-shadow: 0 0 12px rgba(255, 207, 77, 0.6), inset 0 -2px 3px rgba(0,0,0,0.3);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.6rem;
+    color: #6b4a00;
+    font-weight: 900;
+  }
+
+  /* ---------- Status row ---------- */
+  .status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6px;
+  }
+
+  .hearts { display: flex; gap: 5px; }
+
+  .heart {
+    font-size: 1.05rem;
+    filter: drop-shadow(0 0 6px rgba(255, 77, 109, 0.75));
+    transition: transform 0.2s, opacity 0.2s, filter 0.2s;
+  }
+  .heart.lost { opacity: 0.28; filter: grayscale(1); transform: scale(0.88); }
+
+  .tutorial-tag {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #b7aef2;
+    letter-spacing: 0.6px;
+    background: rgba(138, 118, 255, 0.12);
+    border: 1px solid rgba(138, 118, 255, 0.3);
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  html.light-mode .tutorial-tag { color: #5a4bb5; background: rgba(110, 90, 220, 0.1); }
+
+  /* ---------- Board ---------- */
+  .board {
+    display: grid;
+    grid-template-rows: repeat(6, 1fr);
+    gap: 7px;
+    width: 100%;
+    max-width: 330px;
+    margin: 2px auto 4px;
+  }
+
+  .row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+
+  .tile {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.55rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--tile-text);
+    background: linear-gradient(160deg, rgba(58, 52, 118, 0.75), rgba(32, 27, 74, 0.9));
+    border: 1.5px solid var(--tile-border);
+    border-radius: 12px;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.1),
+      inset 0 -3px 6px rgba(0,0,0,0.35),
+      0 4px 10px rgba(0,0,0,0.4);
+    transition: transform 0.14s, box-shadow 0.2s, background 0.25s, border-color 0.2s;
+  }
+
+  html.light-mode .tile {
+    background: linear-gradient(160deg, #ffffff, #f0ecff);
+    box-shadow: 0 4px 10px rgba(90,70,180,0.12), inset 0 -3px 6px rgba(90,70,180,0.06);
+  }
+
+  .tile.filled {
+    border-color: rgba(170, 150, 255, 0.75);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.16),
+      inset 0 -3px 6px rgba(0,0,0,0.35),
+      0 0 14px rgba(138, 118, 255, 0.35),
+      0 4px 10px rgba(0,0,0,0.45);
+    transform: translateY(-1px);
+  }
+
+  .tile.correct {
+    background: linear-gradient(160deg, #4be385, #25a85a);
+    border-color: #7dffb0;
+    color: #06210f;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.45),
+      inset 0 -3px 6px rgba(0,0,0,0.25),
+      0 0 18px var(--correct-glow),
+      0 4px 12px rgba(0,0,0,0.45);
+  }
+
+  .tile.present {
+    background: linear-gradient(160deg, #ffd45e, #d99a12);
+    border-color: #ffe9a8;
+    color: #3a2600;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.45),
+      inset 0 -3px 6px rgba(0,0,0,0.25),
+      0 0 18px var(--present-glow),
+      0 4px 12px rgba(0,0,0,0.45);
+  }
+
+  .tile.absent {
+    background: linear-gradient(160deg, #3b3864, #262344);
+    border-color: rgba(120, 115, 170, 0.35);
+    color: var(--absent-text);
+    box-shadow: inset 0 -2px 5px rgba(0,0,0,0.35), 0 3px 8px rgba(0,0,0,0.35);
+  }
+
+  html.light-mode .tile.absent {
+    background: linear-gradient(160deg, #d8d4ee, #c5c0df);
+    color: #5e5887;
+  }
+
+  .tile.reveal { animation: tilePop 0.36s cubic-bezier(0.2, 1.5, 0.4, 1); }
+
+  @keyframes tilePop {
+    0% { transform: scale(0.82) rotateX(40deg); }
+    60% { transform: scale(1.1) rotateX(0deg); }
+    100% { transform: scale(1); }
+  }
+
+  .row.shake { animation: shakeRow 0.36s; }
+
+  @keyframes shakeRow {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  /* ---------- Action row ---------- */
+  .action-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 2px;
+  }
+
+  .hint-btn {
+    position: relative;
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    border: 1.5px solid rgba(138, 118, 255, 0.5);
+    background: linear-gradient(160deg, rgba(64, 54, 132, 0.95), rgba(32, 26, 78, 0.95));
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.16),
+      0 6px 16px rgba(0,0,0,0.5),
+      0 0 16px rgba(138, 118, 255, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.45rem;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s;
+  }
+
+  html.light-mode .hint-btn { background: linear-gradient(160deg, #ffffff, #e8e3ff); }
+
+  .hint-btn:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.2),
+      0 8px 20px rgba(0,0,0,0.55),
+      0 0 24px rgba(255, 207, 77, 0.45);
+  }
+  .hint-btn:active { transform: scale(0.94); }
+
+  .hint-badge {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 5px;
+    border-radius: 50%;
+    background: linear-gradient(160deg, #ff6b81, #d92b4b);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--bg-deep);
+    box-shadow: 0 0 10px rgba(255, 77, 109, 0.7);
+  }
+
+  .submit-btn {
+    flex: 1;
+    height: 58px;
+    border-radius: 16px;
+    border: 1.5px solid rgba(138, 118, 255, 0.55);
+    background: linear-gradient(160deg, #5a4bd6, #33289a);
+    color: #fff;
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 1rem;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.25),
+      inset 0 -4px 8px rgba(0,0,0,0.35),
+      0 6px 18px rgba(0,0,0,0.55),
+      0 0 20px rgba(138, 118, 255, 0.35);
+    transition: transform 0.15s, box-shadow 0.2s, filter 0.2s;
+  }
+
+  .submit-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.3),
+      inset 0 -4px 8px rgba(0,0,0,0.35),
+      0 8px 22px rgba(0,0,0,0.6),
+      0 0 28px rgba(138, 118, 255, 0.6);
+  }
+  .submit-btn:active { transform: scale(0.97); }
+
+  /* ---------- Keyboard ---------- */
+  .keyboard {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 2px;
+  }
+
+  .key-row { display: flex; justify-content: center; gap: 5px; }
+
+  .key {
+    flex: 1;
+    max-width: 40px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    border: 1.5px solid rgba(120, 105, 210, 0.3);
+    background: linear-gradient(160deg, rgba(52, 46, 108, 0.92), rgba(28, 23, 66, 0.95));
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.12),
+      inset 0 -3px 6px rgba(0,0,0,0.35),
+      0 4px 10px rgba(0,0,0,0.45);
+    transition: transform 0.1s, box-shadow 0.2s, background 0.2s, color 0.2s;
+  }
+
+  html.light-mode .key {
+    background: linear-gradient(160deg, #ffffff, #eae5ff);
+    box-shadow: 0 4px 10px rgba(90,70,180,0.12);
+  }
+
+  .key:hover { transform: translateY(-1px); }
+  .key:active { transform: scale(0.93); }
+  .key.wide { max-width: 62px; font-size: 0.95rem; }
+
+  .key.correct {
+    background: linear-gradient(160deg, #4be385, #25a85a);
+    border-color: #7dffb0;
+    color: #06210f;
+    box-shadow: 0 0 14px var(--correct-glow), inset 0 -3px 6px rgba(0,0,0,0.2);
+  }
+
+  .key.present {
+    background: linear-gradient(160deg, #ffd45e, #d99a12);
+    border-color: #ffe9a8;
+    color: #3a2600;
+    box-shadow: 0 0 14px var(--present-glow), inset 0 -3px 6px rgba(0,0,0,0.2);
+  }
+
+  .key.absent {
+    background: linear-gradient(160deg, #34315a, #211e3f);
+    border-color: rgba(100, 95, 150, 0.25);
+    color: #6f6a9c;
+    box-shadow: inset 0 -2px 4px rgba(0,0,0,0.35);
+  }
+
+  html.light-mode .key.absent {
+    background: linear-gradient(160deg, #d8d4ee, #c5c0df);
+    color: #6b6592;
+  }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed;
+    top: 18%;
+    left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    background: linear-gradient(160deg, #2f2870, #1a1546);
+    border: 1.5px solid rgba(138, 118, 255, 0.5);
+    color: #fff;
+    padding: 11px 22px;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    letter-spacing: 0.4px;
+    box-shadow: 0 0 24px rgba(138, 118, 255, 0.5), 0 8px 20px rgba(0,0,0,0.55);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+    z-index: 100;
+    white-space: nowrap;
+  }
+
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ---------- Win / lose overlay ---------- */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(6, 5, 18, 0.72);
+    backdrop-filter: blur(4px);
+  }
+
+  .overlay.show { display: flex; }
+
+  .modal {
+    width: min(86vw, 340px);
+    padding: 26px 22px;
+    border-radius: 22px;
+    background: linear-gradient(165deg, rgba(48, 40, 110, 0.98), rgba(22, 17, 54, 0.98));
+    border: 1.5px solid rgba(138, 118, 255, 0.5);
+    box-shadow: 0 0 40px rgba(138, 118, 255, 0.35), 0 20px 50px rgba(0,0,0,0.7);
+    text-align: center;
+    animation: modalIn 0.32s cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+
+  html.light-mode .modal { background: linear-gradient(165deg, #ffffff, #efeaff); }
+
+  @keyframes modalIn {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .modal h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 1.4rem;
+    margin-bottom: 8px;
+    color: var(--gold);
+    text-shadow: 0 0 16px rgba(255, 207, 77, 0.5);
+  }
+  html.light-mode .modal h2 { color: #b8860b; text-shadow: none; }
+
+  .modal p { color: var(--muted); font-size: 0.92rem; margin-bottom: 18px; }
+
+  .modal .word-reveal {
+    font-family: 'Cinzel', serif;
+    font-size: 1.35rem;
+    letter-spacing: 4px;
+    font-weight: 900;
+    color: var(--text);
+    margin-bottom: 18px;
+    text-shadow: 0 0 16px var(--accent-glow);
+  }
+
+  .modal button {
+    width: 100%;
+    height: 48px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(138, 118, 255, 0.55);
+    background: linear-gradient(160deg, #5a4bd6, #33289a);
+    color: #fff;
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.5), 0 0 18px rgba(138, 118, 255, 0.35);
+    transition: transform 0.15s, filter 0.2s;
+  }
+
+  .modal button:hover { transform: translateY(-2px); filter: brightness(1.12); }
+  .modal button:active { transform: scale(0.96); }
+
+  /* ---------- SETTINGS PANEL ---------- */
+  .settings-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(4, 6, 16, 0.72);
+    backdrop-filter: blur(5px);
+  }
+  .settings-overlay.show { display: flex; }
+
+  .settings-panel {
+    width: min(92vw, 420px);
+    max-height: 86vh;
+    overflow-y: auto;
+    background: var(--panel-bg);
+    border-radius: 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    padding: 18px 0 6px;
+    color: var(--text);
+    animation: modalIn 0.25s cubic-bezier(0.2, 1.3, 0.4, 1);
+  }
+
+  .settings-header { position: relative; text-align: center; padding: 0 16px 18px; }
+
+  .settings-header h2 {
+    font-size: 1.45rem;
+    font-weight: 900;
+    letter-spacing: 0.2px;
+    color: var(--text);
+  }
+
+  .settings-close {
+    position: absolute;
+    top: -6px;
+    right: 10px;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: none;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    font-size: 1.3rem;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.15s;
+  }
+
+  html.light-mode .settings-close { background: rgba(28,22,56,0.06); }
+  .settings-close:hover { background: rgba(255, 255, 255, 0.14); }
+  .settings-close:active { transform: scale(0.92); }
+
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 18px;
+    border-top: 1px solid var(--divider);
+  }
+
+  .setting-label { font-size: 1.05rem; font-weight: 800; color: var(--text); }
+  .setting-sub { font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+
+  .switch { position: relative; display: inline-block; width: 56px; height: 32px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: var(--toggle-off);
+    border-radius: 999px;
+    transition: background 0.22s ease;
+  }
+
+  .slider::before {
+    content: "";
+    position: absolute;
+    height: 26px;
+    width: 26px;
+    left: 3px;
+    top: 3px;
+    background: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    transition: transform 0.22s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+
+  .switch input:checked + .slider { background: var(--toggle-on); }
+  .switch input:checked + .slider::before { transform: translateX(24px); }
+
+  /* ---------- PAUSE MODAL (matches attached reference image) ---------- */
+  .pause-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 96;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(4, 6, 16, 0.78);
+    backdrop-filter: blur(6px);
+  }
+
+  .pause-overlay.show { display: flex; }
+
+  .pause-panel {
+    position: relative;
+    width: min(84vw, 330px);
+    padding: 34px 22px 26px;
+    border-radius: 26px;
+    background: linear-gradient(180deg, #1e2856 0%, #151b3d 55%, #101430 100%);
+    border: 2px solid rgba(145, 170, 255, 0.45);
+    box-shadow:
+      0 0 0 4px rgba(10, 12, 30, 0.6),
+      0 0 34px rgba(110, 140, 255, 0.35),
+      0 24px 60px rgba(0, 0, 0, 0.7);
+    text-align: center;
+    animation: modalIn 0.28s cubic-bezier(0.2, 1.35, 0.4, 1);
+  }
+
+  .pause-close {
+    position: absolute;
+    top: -16px;
+    right: -16px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+    background: #1c2755;
+    color: #ffffff;
+    font-size: 1.35rem;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow:
+      0 0 0 3px #8a76ff,
+      0 0 18px rgba(138, 118, 255, 0.75),
+      0 8px 18px rgba(0, 0, 0, 0.55);
+    transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
+  }
+
+  .pause-close:hover {
+    transform: scale(1.06);
+    background: #25326b;
+    box-shadow:
+      0 0 0 3px #a895ff,
+      0 0 24px rgba(138, 118, 255, 0.95),
+      0 8px 18px rgba(0, 0, 0, 0.6);
+  }
+
+  .pause-close:active { transform: scale(0.94); }
+
+  .pause-icon-circle {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #1b244f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.55rem;
+    font-weight: 900;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  }
+
+  .pause-title {
+    font-size: 1.25rem;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+    color: #ffffff;
+    margin-bottom: 22px;
+  }
+
+  .pause-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .pause-btn {
+    width: 100%;
+    height: 54px;
+    border-radius: 14px;
+    font-size: 1.02rem;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: transform 0.14s, filter 0.2s, box-shadow 0.2s;
+  }
+
+  .pause-btn:active { transform: scale(0.97); }
+
+  .pause-btn.resume {
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    background: linear-gradient(180deg, #20d65a 0%, #16b746 100%);
+    color: #ffffff;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.45),
+      inset 0 -3px 6px rgba(0, 0, 0, 0.22),
+      0 0 18px rgba(34, 214, 90, 0.45),
+      0 6px 14px rgba(0, 0, 0, 0.45);
+  }
+
+  .pause-btn.resume:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+
+  .pause-btn.secondary {
+    border: 1.5px solid rgba(145, 170, 255, 0.32);
+    background: linear-gradient(180deg, #28345f 0%, #1d2749 100%);
+    color: #ffffff;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      inset 0 -3px 6px rgba(0, 0, 0, 0.35),
+      0 5px 12px rgba(0, 0, 0, 0.45);
+  }
+
+  .pause-btn.secondary:hover {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 0 14px rgba(138, 118, 255, 0.35),
+      0 6px 14px rgba(0, 0, 0, 0.5);
+  }
+
+  /* ---------- How to Play modal ---------- */
+  .howto-panel {
+    width: min(88vw, 360px);
+    padding: 26px 22px 22px;
+    border-radius: 22px;
+    background: linear-gradient(180deg, #1e2856 0%, #151b3d 100%);
+    border: 1.5px solid rgba(145, 170, 255, 0.45);
+    box-shadow: 0 0 30px rgba(110, 140, 255, 0.35), 0 20px 50px rgba(0,0,0,0.7);
+    text-align: left;
+    color: #fff;
+    animation: modalIn 0.28s cubic-bezier(0.2, 1.35, 0.4, 1);
+  }
+
+  .howto-panel h3 {
+    font-family: 'Cinzel', serif;
+    text-align: center;
+    font-size: 1.3rem;
+    margin-bottom: 14px;
+    color: #ffcf4d;
+  }
+
+  .howto-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 0.9rem;
+    color: #d9d4ff;
+    margin-bottom: 18px;
+  }
+
+  .howto-list li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    line-height: 1.35;
+  }
+
+  .howto-list li b { color: #fff; }
+  .howto-dot { flex-shrink: 0; }
+
+  /* Exit splash screen */
+  .exit-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 99;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    background: linear-gradient(180deg, #0b0a1a 0%, #151233 100%);
+    color: #efeaff;
+    text-align: center;
+    padding: 24px;
+  }
+
+  .exit-screen.show { display: flex; }
+
+  .exit-screen h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 1.5rem;
+    color: #ffcf4d;
+  }
+
+  .exit-screen button {
+    margin-top: 8px;
+    padding: 12px 26px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(138, 118, 255, 0.55);
+    background: linear-gradient(160deg, #5a4bd6, #33289a);
+    color: #fff;
+    font-weight: 900;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-scene"></div>
+
+<div class="app">
+  <div class="topbar">
+    <button class="orb-btn" id="backBtn" title="Back">⟵</button>
+    <div class="level-pill">
+      <span id="levelLabel">Level 1</span>
+      <span class="sep"></span>
+      <span class="coin"><span class="coin-orb">S</span><span id="coinCount">0</span></span>
+    </div>
+    <button class="orb-btn" id="settingsBtn" title="Settings">⚙</button>
+    <button class="orb-btn" id="pauseBtn" title="Pause">⏸</button>
+  </div>
+
+  <div class="status-row">
+    <div class="hearts" id="hearts"></div>
+    <div class="tutorial-tag" id="tutorialTag" style="cursor:pointer;">Tutorial</div>
+  </div>
+
+  <div class="board" id="board"></div>
+
+  <div class="action-row">
+    <button class="hint-btn" id="hintBtn" title="Hint">
+      💡
+      <span class="hint-badge" id="hintCount">3</span>
+    </button>
+    <button class="submit-btn" id="submitBtn">SUBMIT</button>
+  </div>
+
+  <div class="keyboard" id="keyboard"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Victory / Defeat modal -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2 id="modalTitle">Victory!</h2>
+    <p id="modalText">You solved the word.</p>
+    <div class="word-reveal" id="modalWord"></div>
+    <button id="modalBtn">CONTINUE</button>
+  </div>
+</div>
+
+<!-- Settings Panel -->
+<div class="settings-overlay" id="settingsOverlay">
+  <div class="settings-panel" role="dialog" aria-modal="true" aria-label="Settings">
+    <div class="settings-header">
+      <h2>Settings</h2>
+      <button class="settings-close" id="settingsClose" aria-label="Close settings">✕</button>
+    </div>
+
+    <div class="setting-row">
+      <div><div class="setting-label">Sound</div></div>
+      <label class="switch">
+        <input type="checkbox" id="setSound">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div><div class="setting-label">Vibration</div></div>
+      <label class="switch">
+        <input type="checkbox" id="setVibration">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div><div class="setting-label">Dark mode</div></div>
+      <label class="switch">
+        <input type="checkbox" id="setDark">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div><div class="setting-label">Animations</div></div>
+      <label class="switch">
+        <input type="checkbox" id="setAnimations">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">Strict word check</div>
+        <div class="setting-sub">Unknown words verified online</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="setStrict">
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+</div>
+
+<!-- PAUSE MODAL (matches reference image) -->
+<div class="pause-overlay" id="pauseOverlay">
+  <div class="pause-panel" role="dialog" aria-modal="true" aria-label="Game Paused">
+    <button class="pause-close" id="pauseClose" aria-label="Close pause menu">✕</button>
+
+    <div class="pause-icon-circle" aria-hidden="true">❚❚</div>
+    <div class="pause-title">Game Paused</div>
+
+    <div class="pause-actions">
+      <button class="pause-btn resume" id="pauseResume">
+        <span>▶</span> Resume
+      </button>
+      <button class="pause-btn secondary" id="pauseRestart">
+        <span>↻</span> Restart
+      </button>
+      <button class="pause-btn secondary" id="pauseHowTo">
+        <span>📖</span> How to Play
+      </button>
+      <button class="pause-btn secondary" id="pauseExit">
+        <span>🏠</span> Exit to Home
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- How to Play modal -->
+<div class="pause-overlay" id="howtoOverlay">
+  <div class="howto-panel" role="dialog" aria-modal="true" aria-label="How to Play">
+    <h3>How to Play</h3>
+    <ul class="howto-list">
+      <li><span class="howto-dot">🟩</span><div><b>Green tile:</b> the letter is in the word and in the right spot.</div></li>
+      <li><span class="howto-dot">🟨</span><div><b>Gold tile:</b> the letter is in the word but in the wrong spot.</div></li>
+      <li><span class="howto-dot">⬛</span><div><b>Dark tile:</b> the letter is not in the word.</div></li>
+      <li><span class="howto-dot">❤️</span><div>Each wrong guess costs one heart. Lose all hearts and the round ends.</div></li>
+      <li><span class="howto-dot">💡</span><div>Use a hint to reveal one hidden letter. You get 3 hints per round.</div></li>
+      <li><span class="howto-dot">🏆</span><div>Solve the word within 6 tries to earn coins and advance to the next level.</div></li>
+    </ul>
+    <button class="pause-btn resume" id="howtoClose" style="width:100%;">Got it</button>
+  </div>
+</div>
+
+<!-- Exit splash (fallback if not embedded in TV/home shell) -->
+<div class="exit-screen" id="exitScreen">
+  <h2>Returning to Home…</h2>
+  <p style="color:#b7aef2;font-size:0.9rem;max-width:300px;">
+    You have exited Wordle Quest. If your host app handles the exit message, this page will close automatically.
+  </p>
+  <button id="exitReenter">Play Again</button>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  /* Optional TV/car wrapper hook (from your original WQ_TV script) */
+  var WQ_TV = window.WQ_TV || { enabled:false, inFrame:false };
+
+  const WORDS = [
+    'APPLE','BRAIN','CHAIR','DREAM','EAGLE','FLAME','GRAPE','HOUSE','IMAGE','JOKER',
+    'KNIFE','LEMON','MONEY','NIGHT','OCEAN','PIANO','QUEEN','RIVER','SNAKE','TIGER',
+    'UNDER','VOICE','WATER','YOUTH','ZEBRA','ABOUT','ABOVE','ADULT','AFTER','AGAIN',
+    'ALONE','ALONG','AMONG','ANGER','ANGLE','ANGRY','APART','AWARD','AWARE','BADLY',
+    'BAKER','BASIC','BEACH','BEGAN','BEGIN','BEING','BELOW','BENCH','BILLY','BIRTH',
+    'BLACK','BLAME','BLIND','BLOCK','BLOOD','BOARD','BOOST','BOUND','BRAIN','BRAND',
+    'BREAD','BREAK','BREED','BRIEF','BRING','BROAD','BROKE','BROWN','BUILD','BUYER',
+    'CABLE','CALIF','CARRY','CATCH','CAUSE','CHAIN','CHAIR','CHART','CHASE','CHEAP',
+    'CHECK','CHEST','CHIEF','CHILD','CHINA','CHOSE','CIVIL','CLAIM','CLASS','CLEAN',
+    'CLEAR','CLICK','CLOCK','CLOSE','COACH','COAST','COULD','COUNT','COURT','COVER',
+    'CRAFT','CRASH','CREAM','CRIME','CROSS','CROWD','CROWN','CURVE','CYCLE','DAILY',
+    'DANCE','DATED','DEALT','DEATH','DEBUT','DELAY','DEPTH','DOING','DOUBT','DOZEN',
+    'DRAFT','DRAMA','DRANK','DRAWN','DREAM','DRESS','DRILL','DRINK','DRIVE','DROVE',
+    'DYING','EAGER','EARLY','EARTH','EIGHT','ELITE','EMPTY','ENEMY','ENJOY','ENTER',
+    'ENTRY','EQUAL','ERROR','EVENT','EVERY','EXACT','EXIST','EXTRA','FAITH','FALSE',
+    'FAULT','FIBER','FIELD','FIFTH','FIFTY','FIGHT','FINAL','FIRST','FIXED','FLASH',
+    'FLEET','FLOOR','FLUID','FOCUS','FORCE','FORTH','FORTY','FORUM','FOUND','FRAME',
+    'FRANK','FRAUD','FRESH','FRONT','FRUIT','FULLY','FUNNY','GIANT','GIVEN','GLASS',
+    'GLOBE','GOING','GRACE','GRADE','GRAND','GRANT','GRASS','GREAT','GREEN','GROSS',
+    'GROUP','GROWN','GUARD','GUESS','GUEST','GUIDE','HAPPY','HARRY','HEART','HEAVY',
+    'HENCE','HENRY','HORSE','HOTEL','HOUSE','HUMAN','IDEAL','IMAGE','INDEX','INNER',
+    'INPUT','ISSUE','JAPAN','JIMMY','JOINT','JONES','JUDGE','KNOWN','LABEL','LARGE',
+    'LASER','LATER','LAUGH','LAYER','LEARN','LEASE','LEAST','LEAVE','LEGAL','LEVEL',
+    'LEWIS','LIGHT','LIMIT','LINKS','LIVES','LOCAL','LOGIC','LOOSE','LOWER','LUCKY',
+    'LUNCH','LYING','MAGIC','MAJOR','MAKER','MARCH','MARIA','MATCH','MAYBE','MAYOR',
+    'MEANT','MEDIA','METAL','MIGHT','MINOR','MINUS','MIXED','MODEL','MONEY','MONTH',
+    'MORAL','MOTOR','MOUNT','MOUSE','MOUTH','MOVIE','MUSIC','NEEDS','NEVER','NEWLY',
+    'NIGHT','NOISE','NORTH','NOTED','NOVEL','NURSE','OCCUR','OCEAN','OFFER','OFTEN',
+    'ORDER','OTHER','OUGHT','PAINT','PANEL','PAPER','PARTY','PEACE','PETER','PHASE',
+    'PHONE','PHOTO','PIECE','PILOT','PITCH','PLACE','PLAIN','PLANE','PLANT','PLATE',
+    'POINT','POUND','POWER','PRESS','PRICE','PRIDE','PRIME','PRINT','PRIOR','PRIZE',
+    'PROOF','PROUD','PROVE','QUEEN','QUICK','QUIET','QUITE','RADIO','RAISE','RANGE',
+    'RAPID','RATIO','REACH','READY','REFER','RIGHT','RIVAL','RIVER','ROBIN','ROGER',
+    'ROMAN','ROUGH','ROUND','ROUTE','ROYAL','RURAL','SCALE','SCENE','SCOPE','SCORE',
+    'SENSE','SERVE','SEVEN','SHALL','SHAPE','SHARE','SHARP','SHEET','SHELF','SHELL',
+    'SHIFT','SHIRT','SHOCK','SHOOT','SHORT','SHOWN','SIGHT','SINCE','SIXTH','SIXTY',
+    'SIZED','SKILL','SLEEP','SLIDE','SMALL','SMART','SMILE','SMITH','SMOKE','SOLID',
+    'SOLVE','SORRY','SOUND','SOUTH','SPACE','SPARE','SPEAK','SPEED','SPEND','SPENT',
+    'SPLIT','SPOKE','SPORT','STAFF','STAGE','STAKE','STAND','START','STATE','STEAM',
+    'STEEL','STICK','STILL','STOCK','STONE','STOOD','STORE','STORM','STORY','STRIP',
+    'STUCK','STUDY','STUFF','STYLE','SUGAR','SUITE','SUPER','SWEET','TABLE','TAKEN',
+    'TASTE','TAXES','TEACH','TEETH','TERRY','TEXAS','THANK','THEFT','THEIR','THEME',
+    'THERE','THESE','THICK','THING','THINK','THIRD','THOSE','THREE','THREW','THROW',
+    'TIGHT','TIMES','TIRED','TITLE','TODAY','TOPIC','TOTAL','TOUCH','TOUGH','TOWER',
+    'TRACK','TRADE','TRAIN','TREAT','TREND','TRIAL','TRIED','TRIES','TRUCK','TRULY',
+    'TRUST','TRUTH','TWICE','UNDER','UNION','UNITY','UNTIL','UPPER','UPSET','URBAN',
+    'USAGE','USUAL','VALID','VALUE','VIDEO','VIRUS','VISIT','VITAL','VOICE','WATER',
+    'WHEEL','WHERE','WHICH','WHILE','WHITE','WHOLE','WHOSE','WOMAN','WOMEN','WORLD',
+    'WORRY','WORSE','WORST','WORTH','WOULD','WOUND','WRITE','WRONG','WROTE','YIELD',
+    'YOUNG','YOUTH'
+  ];
+
+  const WORD_LENGTH = 5;
+  const MAX_GUESSES = 6;
+  const MAX_HEARTS = 5;
+
+  const boardEl = document.getElementById('board');
+  const keyboardEl = document.getElementById('keyboard');
+  const heartsEl = document.getElementById('hearts');
+  const toastEl = document.getElementById('toast');
+  const levelLabel = document.getElementById('levelLabel');
+  const coinCountEl = document.getElementById('coinCount');
+  const hintCountEl = document.getElementById('hintCount');
+  const hintBtn = document.getElementById('hintBtn');
+  const submitBtn = document.getElementById('submitBtn');
+  const overlay = document.getElementById('overlay');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalText = document.getElementById('modalText');
+  const modalWord = document.getElementById('modalWord');
+  const modalBtn = document.getElementById('modalBtn');
+
+  const settingsBtn = document.getElementById('settingsBtn');
+  const settingsOverlay = document.getElementById('settingsOverlay');
+  const settingsClose = document.getElementById('settingsClose');
+  const setSound = document.getElementById('setSound');
+  const setVibration = document.getElementById('setVibration');
+  const setDark = document.getElementById('setDark');
+  const setAnimations = document.getElementById('setAnimations');
+  const setStrict = document.getElementById('setStrict');
+
+  const backBtn = document.getElementById('backBtn');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const tutorialTag = document.getElementById('tutorialTag');
+
+  const pauseOverlay = document.getElementById('pauseOverlay');
+  const pauseClose = document.getElementById('pauseClose');
+  const pauseResume = document.getElementById('pauseResume');
+  const pauseRestart = document.getElementById('pauseRestart');
+  const pauseHowTo = document.getElementById('pauseHowTo');
+  const pauseExit = document.getElementById('pauseExit');
+
+  const howtoOverlay = document.getElementById('howtoOverlay');
+  const howtoClose = document.getElementById('howtoClose');
+
+  const exitScreen = document.getElementById('exitScreen');
+  const exitReenter = document.getElementById('exitReenter');
+
+  let secretWord = '';
+  let currentRow = 0;
+  let currentGuess = '';
+  let gameOver = false;
+  let paused = false;
+  let level = 1;
+  let coins = 0;
+  let hints = 3;
+  let hearts = MAX_HEARTS;
+  let busy = false;
+
+  const settings = {
+    sound: true,
+    vibration: true,
+    darkMode: true,
+    animations: true,
+    strictCheck: true
+  };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem('wordle_quest_state') || '{}');
+    if (saved.level) level = saved.level;
+    if (typeof saved.coins === 'number') coins = saved.coins;
+    if (saved.settings) Object.assign(settings, saved.settings);
+  } catch (e) {}
+
+  function saveState() {
+    try {
+      localStorage.setItem('wordle_quest_state', JSON.stringify({ level, coins, settings }));
+    } catch (e) {}
+  }
+
+  /* ---------- SOUND ---------- */
+  let audioCtx = null;
+  function getAudioCtx() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, duration, type = 'sine', volume = 0.08, delay = 0) {
+    if (!settings.sound) return;
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    if (ctx.state === 'suspended') ctx.resume();
+    const t0 = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(0, t0);
+    gain.gain.linearRampToValueAtTime(volume, t0 + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + duration + 0.02);
+  }
+
+  const SFX = {
+    tap()   { playTone(520, 0.06, 'triangle', 0.05); },
+    error() { playTone(180, 0.18, 'sawtooth', 0.06); },
+    hint()  { playTone(780, 0.12, 'sine', 0.07); playTone(1040, 0.14, 'sine', 0.06, 0.09); },
+    win()   { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.22, 'triangle', 0.08, i * 0.1)); },
+    lose()  { [330, 262, 196].forEach((f, i) => playTone(f, 0.3, 'sawtooth', 0.06, i * 0.14)); }
+  };
+
+  function vibrate(pattern) {
+    if (!settings.vibration) return;
+    if (navigator.vibrate) {
+      try { navigator.vibrate(pattern); } catch (e) {}
+    }
+  }
+
+  function applySettings() {
+    document.documentElement.classList.toggle('light-mode', !settings.darkMode);
+    document.documentElement.classList.toggle('no-animations', !settings.animations);
+    setSound.checked = settings.sound;
+    setVibration.checked = settings.vibration;
+    setDark.checked = settings.darkMode;
+    setAnimations.checked = settings.animations;
+    setStrict.checked = settings.strictCheck;
+  }
+
+  setSound.addEventListener('change', () => {
+    settings.sound = setSound.checked; saveState();
+    if (settings.sound) SFX.tap();
+  });
+  setVibration.addEventListener('change', () => {
+    settings.vibration = setVibration.checked; saveState();
+    if (settings.vibration) vibrate(20);
+  });
+  setDark.addEventListener('change', () => {
+    settings.darkMode = setDark.checked; applySettings(); saveState(); SFX.tap();
+  });
+  setAnimations.addEventListener('change', () => {
+    settings.animations = setAnimations.checked; applySettings(); saveState(); SFX.tap();
+  });
+  setStrict.addEventListener('change', () => {
+    settings.strictCheck = setStrict.checked; saveState(); SFX.tap();
+  });
+
+  function openSettings() { settingsOverlay.classList.add('show'); SFX.tap(); }
+  function closeSettings() { settingsOverlay.classList.remove('show'); SFX.tap(); }
+
+  settingsBtn.addEventListener('click', openSettings);
+  settingsClose.addEventListener('click', closeSettings);
+  settingsOverlay.addEventListener('click', (e) => {
+    if (e.target === settingsOverlay) closeSettings();
+  });
+
+  /* ---------- PAUSE MENU ---------- */
+  function openPause() {
+    if (gameOver) return;
+    paused = true;
+    pauseOverlay.classList.add('show');
+    SFX.tap();
+    vibrate(15);
+  }
+
+  function closePause() {
+    paused = false;
+    pauseOverlay.classList.remove('show');
+    SFX.tap();
+  }
+
+  function openHowTo() {
+    pauseOverlay.classList.remove('show');
+    howtoOverlay.classList.add('show');
+    SFX.tap();
+  }
+
+  function closeHowTo() {
+    howtoOverlay.classList.remove('show');
+    SFX.tap();
+  }
+
+  function exitToHome() {
+    paused = false;
+    pauseOverlay.classList.remove('show');
+    SFX.tap();
+
+    /* TV / car-headrest / iframe contract (matches your WQ_TV script) */
+    if (WQ_TV && typeof WQ_TV.exitApp === 'function') {
+      WQ_TV.exitApp();
+      return;
+    }
+
+    if (WQ_TV && WQ_TV.inFrame) {
+      try {
+        window.parent.postMessage({ source:'aajtak-game', type:'exit', game:'wordle' }, '*');
+      } catch (e) {}
+      setTimeout(function(){ try { history.back(); } catch (e) {} }, 500);
+      return;
+    }
+
+    /* Standard web fallback: show splash and attempt history back */
+    exitScreen.classList.add('show');
+    setTimeout(function () {
+      try {
+        if (window.history.length > 1) window.history.back();
+      } catch (e) {}
+    }, 900);
+  }
+
+  pauseBtn.addEventListener('click', openPause);
+  backBtn.addEventListener('click', openPause);
+  tutorialTag.addEventListener('click', openHowTo);
+
+  pauseClose.addEventListener('click', closePause);
+  pauseResume.addEventListener('click', closePause);
+  pauseRestart.addEventListener('click', () => {
+    paused = false;
+    pauseOverlay.classList.remove('show');
+    SFX.tap();
+    newGame();
+  });
+  pauseHowTo.addEventListener('click', openHowTo);
+  pauseExit.addEventListener('click', exitToHome);
+
+  pauseOverlay.addEventListener('click', (e) => {
+    if (e.target === pauseOverlay) closePause();
+  });
+
+  howtoClose.addEventListener('click', () => {
+    howtoOverlay.classList.remove('show');
+    SFX.tap();
+  });
+  howtoOverlay.addEventListener('click', (e) => {
+    if (e.target === howtoOverlay) closeHowTo();
+  });
+
+  exitReenter.addEventListener('click', () => {
+    exitScreen.classList.remove('show');
+    newGame();
+  });
+
+  /* ---------- GAME LOGIC ---------- */
+  function updateHUD() {
+    levelLabel.textContent = 'Level ' + level;
+    coinCountEl.textContent = coins;
+    hintCountEl.textContent = hints;
+    renderHearts();
+  }
+
+  function renderHearts() {
+    heartsEl.innerHTML = '';
+    for (let i = 0; i < MAX_HEARTS; i++) {
+      const h = document.createElement('span');
+      h.className = 'heart' + (i < hearts ? '' : ' lost');
+      h.textContent = '❤';
+      heartsEl.appendChild(h);
+    }
+  }
+
+  function buildBoard() {
+    boardEl.innerHTML = '';
+    for (let r = 0; r < MAX_GUESSES; r++) {
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.dataset.row = r;
+      for (let c = 0; c < WORD_LENGTH; c++) {
+        const tile = document.createElement('div');
+        tile.className = 'tile';
+        tile.dataset.col = c;
+        row.appendChild(tile);
+      }
+      boardEl.appendChild(row);
+    }
+  }
+
+  const KEY_ROWS = [
+    ['Q','W','E','R','T','Y','U','I','O','P'],
+    ['A','S','D','F','G','H','J','K','L'],
+    ['ENTER','Z','X','C','V','B','N','M','BACK']
+  ];
+
+  function buildKeyboard() {
+    keyboardEl.innerHTML = '';
+    KEY_ROWS.forEach(rowKeys => {
+      const row = document.createElement('div');
+      row.className = 'key-row';
+      rowKeys.forEach(k => {
+        const btn = document.createElement('button');
+        btn.className = 'key' + (k.length > 1 ? ' wide' : '');
+        btn.textContent = k === 'BACK' ? '⌫' : (k === 'ENTER' ? '↵' : k);
+        btn.dataset.key = k;
+        btn.addEventListener('click', () => handleKey(k));
+        row.appendChild(btn);
+      });
+      keyboardEl.appendChild(row);
+    });
+  }
+
+  function newGame() {
+    secretWord = WORDS[Math.floor(Math.random() * WORDS.length)];
+    currentRow = 0;
+    currentGuess = '';
+    gameOver = false;
+    busy = false;
+    paused = false;
+    hearts = MAX_HEARTS;
+    hints = 3;
+    buildBoard();
+    buildKeyboard();
+    updateHUD();
+    overlay.classList.remove('show');
+    pauseOverlay.classList.remove('show');
+    howtoOverlay.classList.remove('show');
+    toastEl.classList.remove('show');
+  }
+
+  function handleKey(key) {
+    if (gameOver || busy || paused) return;
+
+    if (key === 'ENTER') {
+      submitGuess();
+    } else if (key === 'BACK') {
+      if (currentGuess.length > 0) {
+        currentGuess = currentGuess.slice(0, -1);
+        updateCurrentRow();
+        SFX.tap();
+      }
+    } else if (/^[A-Z]$/.test(key)) {
+      if (currentGuess.length < WORD_LENGTH) {
+        currentGuess += key;
+        updateCurrentRow();
+        SFX.tap();
+        vibrate(10);
+      }
+    }
+  }
+
+  function updateCurrentRow() {
+    const row = boardEl.children[currentRow];
+    for (let c = 0; c < WORD_LENGTH; c++) {
+      const tile = row.children[c];
+      tile.textContent = currentGuess[c] || '';
+      tile.classList.toggle('filled', c < currentGuess.length);
+      tile.classList.remove('correct', 'present', 'absent', 'reveal');
+    }
+  }
+
+  async function isValidWord(word) {
+    if (WORDS.includes(word)) return true;
+    if (!settings.strictCheck) return true;
+    try {
+      const res = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + word.toLowerCase());
+      if (res.ok) {
+        const data = await res.json();
+        return Array.isArray(data) && data.length > 0;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  async function submitGuess() {
+    if (gameOver || busy || paused) return;
+
+    if (currentGuess.length !== WORD_LENGTH) {
+      showToast('Not enough letters');
+      shakeRow();
+      SFX.error();
+      vibrate([20, 40, 20]);
+      return;
+    }
+
+    busy = true;
+    const valid = await isValidWord(currentGuess);
+    if (!valid) {
+      showToast('Not in word list');
+      shakeRow();
+      SFX.error();
+      vibrate([20, 40, 20]);
+      busy = false;
+      return;
+    }
+
+    const row = boardEl.children[currentRow];
+    const result = evaluateGuess(currentGuess, secretWord);
+
+    for (let c = 0; c < WORD_LENGTH; c++) {
+      const tile = row.children[c];
+      const letter = currentGuess[c];
+      setTimeout(() => {
+        tile.classList.add(result[c], 'reveal');
+        updateKeyboardKey(letter, result[c]);
+        if (result[c] === 'correct') playTone(660 + c * 70, 0.08, 'triangle', 0.05);
+        else if (result[c] === 'present') playTone(440 + c * 40, 0.08, 'triangle', 0.04);
+      }, c * 140);
+    }
+
+    const isWin = currentGuess === secretWord;
+
+    setTimeout(() => {
+      busy = false;
+
+      if (isWin) {
+        gameOver = true;
+        coins += 10 * level;
+        saveState();
+        updateHUD();
+        SFX.win();
+        vibrate([30, 40, 30, 40, 60]);
+        showModal('Victory!', 'You conquered level ' + level + '.', secretWord, 'NEXT LEVEL', () => {
+          level++;
+          saveState();
+          newGame();
+        });
+      } else if (currentRow === MAX_GUESSES - 1) {
+        gameOver = true;
+        hearts = 0;
+        updateHUD();
+        SFX.lose();
+        vibrate([60, 60, 120]);
+        showModal('Defeated', 'The word slipped away...', secretWord, 'TRY AGAIN', () => newGame());
+      } else {
+        hearts = Math.max(0, hearts - 1);
+        updateHUD();
+        currentRow++;
+        currentGuess = '';
+
+        if (hearts === 0) {
+          gameOver = true;
+          SFX.lose();
+          vibrate([60, 60, 120]);
+          showModal('Out of Hearts', 'The arcane forces defeated you.', secretWord, 'TRY AGAIN', () => newGame());
+        }
+      }
+    }, WORD_LENGTH * 140 + 260);
+  }
+
+  function evaluateGuess(guess, secret) {
+    const result = Array(WORD_LENGTH).fill('absent');
+    const secretChars = secret.split('');
+    const guessChars = guess.split('');
+
+    for (let i = 0; i < WORD_LENGTH; i++) {
+      if (guessChars[i] === secretChars[i]) {
+        result[i] = 'correct';
+        secretChars[i] = null;
+        guessChars[i] = null;
+      }
+    }
+    for (let i = 0; i < WORD_LENGTH; i++) {
+      if (guessChars[i] !== null) {
+        const idx = secretChars.indexOf(guessChars[i]);
+        if (idx !== -1) {
+          result[i] = 'present';
+          secretChars[idx] = null;
+        }
+      }
+    }
+    return result;
+  }
+
+  function updateKeyboardKey(letter, status) {
+    const key = document.querySelector(`.key[data-key="${letter}"]`);
+    if (!key) return;
+
+    const priority = { absent: 1, present: 2, correct: 3 };
+    const current = key.classList.contains('correct') ? 'correct'
+      : key.classList.contains('present') ? 'present'
+      : key.classList.contains('absent') ? 'absent' : null;
+
+    if (!current || priority[status] > priority[current]) {
+      key.classList.remove('correct', 'present', 'absent');
+      key.classList.add(status);
+    }
+  }
+
+  function shakeRow() {
+    const row = boardEl.children[currentRow];
+    row.classList.add('shake');
+    setTimeout(() => row.classList.remove('shake'), 360);
+  }
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toastEl.classList.remove('show'), 1800);
+  }
+
+  function showModal(title, text, word, btnLabel, onBtn) {
+    modalTitle.textContent = title;
+    modalText.textContent = text;
+    modalWord.textContent = word;
+    modalBtn.textContent = btnLabel;
+    overlay.classList.add('show');
+    modalBtn.onclick = () => {
+      overlay.classList.remove('show');
+      if (onBtn) onBtn();
+    };
+  }
+
+  hintBtn.addEventListener('click', () => {
+    if (gameOver || paused) return;
+    if (hints <= 0) {
+      showToast('No hints left');
+      SFX.error();
+      return;
+    }
+    if (!secretWord) return;
+
+    const revealed = new Set();
+    for (let r = 0; r < currentRow; r++) {
+      const row = boardEl.children[r];
+      for (let c = 0; c < WORD_LENGTH; c++) {
+        if (row.children[c].classList.contains('correct')) revealed.add(c);
+      }
+    }
+
+    let hintPos = -1;
+    for (let i = 0; i < WORD_LENGTH; i++) {
+      if (!revealed.has(i)) { hintPos = i; break; }
+    }
+
+    if (hintPos === -1) {
+      showToast('All letters revealed');
+      return;
+    }
+
+    hints--;
+    updateHUD();
+    SFX.hint();
+    vibrate(25);
+    showToast('Hint: letter ' + (hintPos + 1) + ' is "' + secretWord[hintPos] + '"');
+    const row = boardEl.children[currentRow];
+    const tile = row.children[hintPos];
+    tile.classList.add('reveal');
+    setTimeout(() => tile.classList.remove('reveal'), 400);
+  });
+
+  submitBtn.addEventListener('click', () => {
+    if (gameOver || busy || paused) return;
+    handleKey('ENTER');
+  });
+
+  /* Physical keyboard + Escape / P pause */
+  document.addEventListener('keydown', (e) => {
+    if (settingsOverlay.classList.contains('show')) {
+      if (e.key === 'Escape') closeSettings();
+      return;
+    }
+    if (howtoOverlay.classList.contains('show')) {
+      if (e.key === 'Escape' || e.key === 'Enter') closeHowTo();
+      return;
+    }
+    if (pauseOverlay.classList.contains('show')) {
+      if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') closePause();
+      return;
+    }
+    if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+      e.preventDefault();
+      openPause();
+      return;
+    }
+    if (gameOver || busy || paused) return;
+    if (e.key === 'Enter') { e.preventDefault(); handleKey('ENTER'); }
+    else if (e.key === 'Backspace') { e.preventDefault(); handleKey('BACK'); }
+    else if (/^[a-zA-Z]$/.test(e.key)) { handleKey(e.key.toUpperCase()); }
+  });
+
+  /* TV / car-headrest remote key support (WQ_TV.action) */
+  document.addEventListener('keydown', (e) => {
+    if (!WQ_TV || typeof WQ_TV.action !== 'function') return;
+    const act = WQ_TV.action(e);
+    if (!act) return;
+    if (act === 'BACK') { e.preventDefault(); openPause(); }
+    if (act === 'PLAY_PAUSE') { e.preventDefault(); paused ? closePause() : openPause(); }
+  });
+
+  applySettings();
+  newGame();
+})();
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4G7JPGMPJH"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+gtag('js', new Date());
+gtag('config', 'G-4G7JPGMPJH', {
+  'send_page_view': true,
+  'anonymize_ip': true,
+  'allow_google_signals': false
+});
+</script>
+
+</body>
+</html>

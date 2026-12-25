@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Neon Hill Rider</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0620;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+#game{position:relative;width:100%;height:100%}
+canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:8px}
+.pill{background:rgba(12,5,40,.65);border:1px solid #29f2ff;box-shadow:0 0 10px #29f2ff66;border-radius:20px;padding:6px 14px;font-weight:700;font-size:16px;white-space:nowrap}
+.pill b{color:#ffd23f}
+.mid{text-align:center}
+.fuel{width:150px;height:10px;border-radius:6px;background:#1c0f4a;margin-top:6px;overflow:hidden;border:1px solid #ff3d9a}
+.fuel i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff3d9a,#ffd23f,#3dff9a)}
+#pause{pointer-events:auto;cursor:pointer;margin-top:6px;width:38px;height:38px;border-radius:50%;border:1px solid #ff3d9a;background:rgba(12,5,40,.65);color:#fff;font-size:16px}
+.right{display:flex;flex-direction:column;align-items:flex-end}
+.pedal{position:absolute;bottom:18px;width:110px;height:84px;border-radius:16px;border:2px solid;background:rgba(12,5,40,.55);color:#fff;font-weight:800;font-size:18px;letter-spacing:1px}
+#brake{left:18px;border-color:#ff3d9a;box-shadow:0 0 14px #ff3d9a88}
+#gas{right:18px;border-color:#29f2ff;box-shadow:0 0 14px #29f2ff88}
+.pedal.on{background:rgba(255,255,255,.25)}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(8,3,30,.72);text-align:center;gap:10px}
+.overlay.hide{display:none}
+h1{margin:0;font-size:clamp(30px,6vw,56px);letter-spacing:3px;color:#fff;text-shadow:0 0 12px #ff3d9a,0 0 28px #29f2ff}
+.overlay p{margin:0;opacity:.85}
+.btn{margin-top:8px;cursor:pointer;padding:12px 34px;border-radius:30px;border:2px solid #29f2ff;background:#12063a;color:#fff;font-weight:800;font-size:18px;box-shadow:0 0 16px #29f2ff99}
+@media(max-width:600px){.pedal{width:90px;height:70px}.fuel{width:100px}}
+</style>
+</head>
+<body>
+<div id="game">
+  <canvas id="c"></canvas>
+  <div class="hud">
+    <div class="pill">💎 <b id="coins">0</b></div>
+    <div class="mid"><div class="pill">STAGE <b id="stage">1</b></div><div class="fuel"><i id="fuel"></i></div></div>
+    <div class="right"><div class="pill"><b id="dist">0</b> m</div><button id="pause" aria-label="Pause">❚❚</button></div>
+  </div>
+  <button class="pedal" id="brake">BRAKE</button>
+  <button class="pedal" id="gas">GAS</button>
+  <div class="overlay" id="start">
+    <h1>NEON HILL RIDER</h1>
+    <p>Collect gems, grab fuel cells, don't crash your head!</p>
+    <p>Keys: → / D = Gas &nbsp; ← / A = Brake &nbsp; P = Pause</p>
+    <p>In the air, Gas tilts back, Brake tilts forward.</p>
+    <button class="btn" id="go">START</button>
+  </div>
+  <div class="overlay hide" id="over">
+    <h1 id="overTitle">CRASHED</h1>
+    <p id="overInfo"></p>
+    <button class="btn" id="again">PLAY AGAIN</button>
+  </div>
+</div>
+<script>
+(()=>{
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+let W,H,sc,DPR;
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR;sc=H/620}
+addEventListener('resize',resize);resize();
+
+/* ---------- terrain ---------- */
+function ground(x){
+  const t=Math.min(1,Math.max(0,(x-600)/7000));
+  const amp=30+t*140;
+  const ramp=Math.min(1,Math.max(0,(x-500)/500));
+  return 480-(Math.sin(x/260)*.5+Math.sin(x/610+1.3)*.8+Math.sin(x/130+.4)*.15)*amp*ramp;
+}
+function slope(x){return Math.atan2(ground(x+2)-ground(x-2),4)}
+
+/* ---------- state ---------- */
+const L=34,R=16,M=1,I=1100,G=1400,K=130,C=13;
+const COIN_GAP=170,FUEL_GAP=1500;
+let b,cam,state='ready',keys={gas:false,brake:false},got=new Set(),best=+(localStorage.getItem('nhr_best')||0),wr=0,noFuelT=0,time=0;
+
+function reset(){
+  b={x:200,y:ground(200)-R-12,vx:0,vy:0,a:0,w:0,fuel:100,coins:0,dist:0};
+  cam={x:0,y:0};got=new Set();noFuelT=0;
+  cam.x=b.x-(W/sc)*.3;cam.y=b.y-330;
+}
+reset();
+
+/* ---------- physics ---------- */
+function step(dt){
+  const gas=keys.gas&&b.fuel>0,brake=keys.brake;
+  const c=Math.cos(b.a),s=Math.sin(b.a);
+  let fx=-b.vx*0.02,fy=M*G-b.vy*0.02,tq=0,contact=0;
+  for(const side of [-1,1]){
+    const ox=side*L*c-6*s,oy=side*L*s+6*c;
+    const wx=b.x+ox,wy=b.y+oy,gy=ground(wx);
+    let pen=wy+R-gy;
+    if(pen<=0)continue;
+    contact++;pen=Math.min(pen,30);
+    const sl=slope(wx),tx=Math.cos(sl),ty=Math.sin(sl),nx=Math.sin(sl),ny=-Math.cos(sl);
+    const vwx=b.vx-b.w*oy,vwy=b.vy+b.w*ox;
+    const vn=vwx*nx+vwy*ny,vt=vwx*tx+vwy*ty;
+    const Fn=Math.max(0,K*pen-C*vn);
+    let Ft=-vt*0.12;
+    if(brake)Ft+=-Math.max(-1400,Math.min(1400,vt*8));
+    if(gas&&side===-1)Ft+=1500*Math.max(0,1-vt/760);
+    const Fx=Fn*nx+Ft*tx,Fy=Fn*ny+Ft*ty;
+    fx+=Fx;fy+=Fy;tq+=ox*Fy-oy*Fx;
+  }
+  b.vx+=fx/M*dt;b.vy+=fy/M*dt;b.w+=tq/I*dt;
+  if(!contact){b.w+=((brake?1:0)-(gas?1:0))*9*dt;b.w*=1-0.4*dt}
+  else b.w*=1-2.5*dt;
+  b.w=Math.max(-8,Math.min(8,b.w));
+  b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.w*dt;
+  if(b.x<60){b.x=60;b.vx=Math.max(0,b.vx)}
+  wr+=b.vx/R*dt;
+  // fuel
+  b.fuel-=(gas?3.2:0.5)*dt;
+  if(b.fuel<=0){b.fuel=0;noFuelT+=dt;if(Math.abs(b.vx)<8&&contact&&noFuelT>1.2)end('OUT OF FUEL')}else noFuelT=0;
+  // head crash
+  const hx=b.x+4*c+34*s,hy=b.y+4*s-34*c;
+  if(hy+9>ground(hx))end('CRASHED');
+  // pickups
+  const i0=Math.floor((b.x-60-700)/COIN_GAP),i1=Math.ceil((b.x+60-700)/COIN_GAP);
+  for(let i=Math.max(0,i0);i<=i1;i++){
+    const px=700+i*COIN_GAP,py=ground(px)-62;
+    if(!got.has('c'+i)&&Math.hypot(px-b.x,py-b.y)<44){got.add('c'+i);b.coins++}
+  }
+  const j0=Math.floor((b.x-60-1200)/FUEL_GAP),j1=Math.ceil((b.x+60-1200)/FUEL_GAP);
+  for(let j=Math.max(0,j0);j<=j1;j++){
+    const px=1200+j*FUEL_GAP,py=ground(px)-62;
+    if(!got.has('f'+j)&&Math.hypot(px-b.x,py-b.y)<48){got.add('f'+j);b.fuel=Math.min(100,b.fuel+55)}
+  }
+  b.dist=Math.max(b.dist,(b.x-200)/10);
+}
+function end(msg){
+  if(state!=='run')return;
+  state='over';
+  const d=Math.floor(b.dist);
+  if(d>best){best=d;localStorage.setItem('nhr_best',best)}
+  $('overTitle').textContent=msg;
+  $('overInfo').textContent=`Distance: ${d} m · Gems: ${b.coins} · Best: ${best} m`;
+  $('over').classList.remove('hide');
+}
+
+/* ---------- drawing ---------- */
+const stars=Array.from({length:70},(_,i)=>({x:(i*997%1000)/1000,y:(i*613%1000)/1000*.55,r:(i%3)+.6}));
+function layer(par,base,amp,f,col,glow){
+  ctx.beginPath();ctx.moveTo(0,H);
+  for(let x=0;x<=W;x+=12){
+    const wx=x/sc+cam.x*par;
+    const y=base-(Math.abs(Math.sin(wx*f))*.6+Math.sin(wx*f*2.3+1)*.25)*amp;
+    ctx.lineTo(x,y*sc);
+  }
+  ctx.lineTo(W,H);ctx.closePath();ctx.fillStyle=col;ctx.fill();
+  if(glow){ctx.strokeStyle=glow;ctx.lineWidth=1.5*DPR;ctx.stroke()}
+}
+function drawSky(){
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#0a0424');g.addColorStop(.5,'#3a0f6e');g.addColorStop(.85,'#c2338a');g.addColorStop(1,'#ff8a5c');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#fff';
+  for(const s of stars){ctx.globalAlpha=.4+.4*Math.sin(time*2+s.x*20);ctx.fillRect(s.x*W,s.y*H,s.r*DPR,s.r*DPR)}
+  ctx.globalAlpha=1;
+  // striped sun
+  const sx=W*.7,sy=H*.5,sr=H*.17;
+  ctx.save();ctx.beginPath();ctx.arc(sx,sy,sr,0,7);ctx.clip();
+  const sg=ctx.createLinearGradient(0,sy-sr,0,sy+sr);sg.addColorStop(0,'#ffe45c');sg.addColorStop(1,'#ff3d9a');
+  ctx.fillStyle=sg;ctx.fillRect(sx-sr,sy-sr,sr*2,sr*2);
+  ctx.fillStyle='#3a0f6e';
+  for(let i=0;i<6;i++){ctx.fillRect(sx-sr,sy+sr*(.05+i*.17),sr*2,sr*(.02+i*.018))}
+  ctx.restore();
+  layer(.08,430,150,.004,'#2a0e5a','#7a3dff');
+  layer(.2,500,110,.007,'#1b0a45','#ff3d9a');
+}
+function drawTerrain(){
+  const x0=cam.x,x1=cam.x+W/sc+20;
+  ctx.beginPath();ctx.moveTo(0,H);
+  for(let x=x0;x<=x1;x+=8)ctx.lineTo((x-x0)*sc,(ground(x)-cam.y)*sc);
+  ctx.lineTo(W,H);ctx.closePath();
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2b0a55');g.addColorStop(1,'#0a0420');
+  ctx.fillStyle=g;ctx.fill();
+  // grid stripes under the surface
+  ctx.save();ctx.clip();ctx.strokeStyle='rgba(255,61,154,.18)';ctx.lineWidth=1*DPR;
+  const gs=90;
+  for(let x=Math.floor(x0/gs)*gs;x<x1;x+=gs){ctx.beginPath();ctx.moveTo((x-x0)*sc,0);ctx.lineTo((x-x0)*sc,H);ctx.stroke()}
+  for(let k=1;k<8;k++){const yy=((k*70)*sc);ctx.beginPath()
+    for(let x=x0;x<=x1;x+=16){const px=(x-x0)*sc,py=(ground(x)-cam.y+k*45)*sc;x===x0?ctx.moveTo(px,py):ctx.lineTo(px,py)}
+    ctx.globalAlpha=.25/k+.05;ctx.stroke();ctx.globalAlpha=1}
+  ctx.restore();
+  // neon edge
+  ctx.beginPath();
+  for(let x=x0;x<=x1;x+=8){const px=(x-x0)*sc,py=(ground(x)-cam.y)*sc;x===x0?ctx.moveTo(px,py):ctx.lineTo(px,py)}
+  ctx.shadowColor='#29f2ff';ctx.shadowBlur=14*DPR;ctx.strokeStyle='#29f2ff';ctx.lineWidth=3.5*DPR;ctx.stroke();ctx.shadowBlur=0;
+}
+function item(wx,wy,kind){
+  const px=(wx-cam.x)*sc,py=(wy-cam.y+Math.sin(time*3+wx)*4)*sc;
+  if(px<-50||px>W+50)return;
+  ctx.save();ctx.translate(px,py);ctx.scale(sc,sc);
+  if(kind==='c'){
+    ctx.scale(Math.abs(Math.cos(time*3+wx*.01))*.7+.3,1);
+    ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(12,0);ctx.lineTo(0,15);ctx.lineTo(-12,0);ctx.closePath();
+    ctx.fillStyle='#ffd23f';ctx.shadowColor='#ffd23f';ctx.shadowBlur=14;ctx.fill();
+    ctx.shadowBlur=0;ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
+  }else{
+    ctx.fillStyle='#0b2b1c';ctx.strokeStyle='#3dff9a';ctx.lineWidth=2.5;ctx.shadowColor='#3dff9a';ctx.shadowBlur=14;
+    ctx.beginPath();ctx.roundRect(-11,-16,22,32,5);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+    ctx.fillStyle='#3dff9a';ctx.beginPath();ctx.moveTo(3,-10);ctx.lineTo(-5,2);ctx.lineTo(0,2);ctx.lineTo(-3,11);ctx.lineTo(6,-2);ctx.lineTo(1,-2);ctx.closePath();ctx.fill();
+  }
+  ctx.restore();
+}
+function drawItems(){
+  const i0=Math.max(0,Math.floor((cam.x-700)/COIN_GAP)),i1=Math.ceil((cam.x+W/sc-700)/COIN_GAP);
+  for(let i=i0;i<=i1;i++){if(got.has('c'+i))continue;const px=700+i*COIN_GAP;item(px,ground(px)-62,'c')}
+  const j0=Math.max(0,Math.floor((cam.x-1200)/FUEL_GAP)),j1=Math.ceil((cam.x+W/sc-1200)/FUEL_GAP);
+  for(let j=j0;j<=j1;j++){if(got.has('f'+j))continue;const px=1200+j*FUEL_GAP;item(px,ground(px)-62,'f')}
+}
+function wheel(x,y){
+  ctx.save();ctx.translate(x,y);ctx.rotate(wr);
+  ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fillStyle='#0b0420';ctx.fill();
+  ctx.lineWidth=4;ctx.strokeStyle='#ff3d9a';ctx.shadowColor='#ff3d9a';ctx.shadowBlur=10;ctx.stroke();ctx.shadowBlur=0;
+  ctx.lineWidth=1.5;ctx.strokeStyle='#29f2ff';
+  for(let i=0;i<4;i++){ctx.rotate(Math.PI/4);ctx.beginPath();ctx.moveTo(-R+4,0);ctx.lineTo(R-4,0);ctx.stroke()}
+  ctx.restore();
+}
+function drawBike(){
+  ctx.save();
+  ctx.translate((b.x-cam.x)*sc,(b.y-cam.y)*sc);ctx.scale(sc,sc);ctx.rotate(b.a);
+  wheel(-L,6);wheel(L,6);
+  ctx.lineCap='round';ctx.lineJoin='round';
+  // frame
+  ctx.strokeStyle='#29f2ff';ctx.shadowColor='#29f2ff';ctx.shadowBlur=10;ctx.lineWidth=5;
+  ctx.beginPath();ctx.moveTo(-L,6);ctx.lineTo(-8,-4);ctx.lineTo(14,-6);ctx.lineTo(L,6);ctx.moveTo(14,-6);ctx.lineTo(24,-18);ctx.moveTo(-8,-4);ctx.lineTo(4,8);ctx.lineTo(L-8,6);ctx.stroke();
+  ctx.shadowBlur=0;
+  // tank + seat
+  ctx.fillStyle='#ff3d9a';ctx.beginPath();ctx.roundRect(2,-16,18,10,4);ctx.fill();
+  ctx.fillStyle='#fff';ctx.fillRect(-18,-10,16,4);
+  // rider
+  ctx.strokeStyle='#ffd23f';ctx.lineWidth=6;
+  ctx.beginPath();ctx.moveTo(-10,-12);ctx.lineTo(0,-28);ctx.stroke();           // torso
+  ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,-26);ctx.lineTo(18,-20);ctx.lineTo(24,-18);ctx.stroke(); // arm
+  ctx.beginPath();ctx.moveTo(-8,-10);ctx.lineTo(6,2);ctx.lineTo(2,12);ctx.stroke(); // leg
+  ctx.beginPath();ctx.arc(4,-34,8.5,0,7);ctx.fillStyle='#fff';ctx.fill();
+  ctx.fillStyle='#ff3d9a';ctx.beginPath();ctx.arc(4,-35,8.5,Math.PI,0);ctx.fill();
+  ctx.fillStyle='#0b0420';ctx.fillRect(5,-35,6,4);
+  ctx.restore();
+}
+function draw(){
+  drawSky();drawTerrain();drawItems();drawBike();
+  $('coins').textContent=b.coins;
+  $('dist').textContent=Math.floor(b.dist);
+  $('stage').textContent=Math.floor(b.dist/500)+1;
+  $('fuel').style.width=b.fuel+'%';
+}
+
+/* ---------- loop ---------- */
+let last=0,acc=0;
+function frame(t){
+  const dt=Math.min(.05,(t-last)/1000||0);last=t;time+=dt;
+  if(state==='run'){
+    acc+=dt;while(acc>=1/240){step(1/240);acc-=1/240}
+  }
+  const tx=b.x-(W/sc)*.3+b.vx*.12,ty=b.y-340;
+  cam.x+=(tx-cam.x)*Math.min(1,dt*6);cam.y+=(ty-cam.y)*Math.min(1,dt*3);
+  draw();
+  requestAnimationFrame(frame);
+}
+
+/* ---------- input & UI ---------- */
+const gasK=['ArrowRight','ArrowUp','d','D','w','W'],brakeK=['ArrowLeft','ArrowDown','a','A','s','S'];
+addEventListener('keydown',e=>{
+  if(gasK.includes(e.key)){keys.gas=true;e.preventDefault()}
+  if(brakeK.includes(e.key)){keys.brake=true;e.preventDefault()}
+  if(e.key==='p'||e.key==='P'||e.key==='Escape')togglePause();
+  if((e.key==='Enter'||e.key===' ')&&(state==='ready'||state==='over')){e.preventDefault();start()}
+});
+addEventListener('keyup',e=>{
+  if(gasK.includes(e.key))keys.gas=false;
+  if(brakeK.includes(e.key))keys.brake=false;
+});
+function hold(el,k){
+  const on=e=>{e.preventDefault();keys[k]=true;el.classList.add('on')},off=e=>{e.preventDefault();keys[k]=false;el.classList.remove('on')};
+  el.addEventListener('pointerdown',on);
+  ['pointerup','pointerleave','pointercancel'].forEach(n=>el.addEventListener(n,off));
+}
+hold($('gas'),'gas');hold($('brake'),'brake');
+function start(){reset();state='run';$('start').classList.add('hide');$('over').classList.add('hide');acc=0}
+function togglePause(){
+  if(state==='run'){state='pause';$('pause').textContent='▶'}
+  else if(state==='pause'){state='run';$('pause').textContent='❚❚'}
+}
+$('go').onclick=start;$('again').onclick=start;$('pause').onclick=togglePause;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='run')togglePause()});
+requestAnimationFrame(frame);
+})();
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4G7JPGMPJH"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+gtag('js', new Date());
+gtag('config', 'G-4G7JPGMPJH', {
+  'send_page_view': true,
+  'anonymize_ip': true,
+  'allow_google_signals': false
+});
+</script>
+</body>
+</html>

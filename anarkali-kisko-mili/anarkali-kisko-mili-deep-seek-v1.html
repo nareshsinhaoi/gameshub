@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="hi" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a0b0f">
+<title>अनारकली किसको मिली? | Anarkali Kisko Mili</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi:ital@0;1&family=Mukta:wght@400;500;600;700;800&family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4G7JPGMPJH"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+gtag('js', new Date());
+gtag('config', 'G-4G7JPGMPJH', {
+  'send_page_view': true,
+  'anonymize_ip': true,
+  'allow_google_signals': false
+});
+</script>
+</head>
+<body>
+
+<!-- ================= APP SHELL ================= -->
+<div id="app" class="app">
+
+  <!-- ---------- TOP BAR ---------- -->
+  <header class="topbar" id="topbar">
+    <button class="icon-btn" id="btn-home" aria-label="होम" title="होम">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 3 2 12h3v8h6v-5h2v5h6v-8h3z"/></svg>
+    </button>
+    <div class="brand">
+      <span class="brand-hi">अनारकली</span>
+      <span class="brand-sub">किसको मिली?</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="btn-sound-top" aria-label="ध्वनि" title="ध्वनि चालू/बंद">
+        <svg class="ico-sound-on" viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9zm13.5 3a4.5 4.5 0 0 0-2.5-4.03v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54z"/></svg>
+        <svg class="ico-sound-off" viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M16.5 12a4.5 4.5 0 0 0-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-settings-top" aria-label="सेटिंग्स" title="सेटिंग्स">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M19.14 12.94a7.07 7.07 0 0 0 .05-.94 7.07 7.07 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.03.31-.05.62-.05.94s.02.63.05.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54a.5.5 0 0 0 .5.42h3.84a.5.5 0 0 0 .5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= HOME / DASHBOARD ================= -->
+  <main class="screen is-active" id="screen-home">
+    <section class="hero">
+      <div class="hero-glow"></div>
+      <div class="hero-badge">मुग़ल दरबार • रहस्य</div>
+      <h1 class="hero-title">
+        <span class="hero-anarkali">अनारकली</span>
+        <span class="hero-q">किसको मिली?</span>
+      </h1>
+      <p class="hero-desc">संकेतों, सुराग़ों और तर्क की परतें खोलिए और पता लगाइए — अनारकली का सच्चा हमसफ़र कौन है।</p>
+      <div class="hero-stats">
+        <div class="stat"><b id="stat-highscore">0</b><span>हाई स्कोर</span></div>
+        <div class="stat"><b id="stat-levels">0</b><span>पूरे स्तर</span></div>
+        <div class="stat"><b id="stat-best">—</b><span>बेस्ट समय</span></div>
+      </div>
+    </section>
+
+    <section class="mode-grid">
+      <button class="mode-card mode-clue" id="mode-clue">
+        <span class="mode-ico">🔍</span>
+        <h3>क्लू पज़ल</h3>
+        <p>हिंदी सुराग़ों और तार्किक शर्तों से अनारकली का हमसफ़र पहचानिए।</p>
+        <span class="mode-cta">खेलें →</span>
+      </button>
+      <button class="mode-card mode-brick" id="mode-brick">
+        <span class="mode-ico">🧱</span>
+        <h3>ईंट-दीवार पहेली</h3>
+        <p>चार-चार शब्दों का सही समूह बनाइए — क्लासिक ब्रिक गेम।</p>
+        <span class="mode-cta">खेलें →</span>
+      </button>
+    </section>
+
+    <section class="how">
+      <h2>कैसे खेलें?</h2>
+      <ol>
+        <li><b>सुराग़ पढ़ें</b> — हर स्तर में अनारकली और उसके प्रेमियों के बारे में संकेत दिए जाते हैं।</li>
+        <li><b>तर्क लगाएं</b> — शर्तों को मिलाकर सही नाम चुनें।</li>
+        <li><b>हिंट लें</b> — ज़रूरत पड़े तो स्मार्ट हिंट से मदद लें (स्कोर में कटौती होगी)।</li>
+        <li><b>जीतें</b> — कम ग़लतियों और तेज़ समय में ज़्यादा स्कोर पाएं।</li>
+      </ol>
+    </section>
+  </main>
+
+  <!-- ================= CLUE PUZZLE SCREEN ================= -->
+  <main class="screen" id="screen-clue">
+    <div class="clue-top">
+      <div class="hud">
+        <div class="hud-item"><span class="hud-lbl">स्तर</span><b id="clue-level">1</b></div>
+        <div class="hud-item"><span class="hud-lbl">समय</span><b id="clue-timer">00:00</b></div>
+        <div class="hud-item"><span class="hud-lbl">स्कोर</span><b id="clue-score">0</b></div>
+        <div class="hud-item"><span class="hud-lbl">ग़लतियाँ</span><b id="clue-mistakes">0 / 3</b></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar"><span id="clue-progress"></span></div>
+        <span class="progress-txt" id="clue-progress-txt">स्तर 1 / 6</span>
+      </div>
+    </div>
+
+    <section class="clue-stage">
+      <div class="anarkali-card">
+        <div class="anarkali-avatar">👸</div>
+        <div class="anarkali-name">अनारकली</div>
+        <div class="anarkali-quote" id="clue-quote">“मुझे अपना हमसफ़र चुनना है…”</div>
+      </div>
+
+      <div class="clue-panel">
+        <h2 class="clue-heading" id="clue-title">सुराग़</h2>
+        <ul class="clue-list" id="clue-list"></ul>
+
+        <div class="choices" id="clue-choices" role="radiogroup" aria-label="संभावित उत्तर"></div>
+
+        <div class="clue-feedback" id="clue-feedback" aria-live="polite"></div>
+
+        <div class="clue-actions">
+          <button class="btn btn-ghost" id="clue-hint">💡 हिंट <span class="hint-count" id="clue-hint-count">(3)</span></button>
+          <button class="btn btn-ghost" id="clue-restart">↺ दोबारा</button>
+          <button class="btn btn-primary" id="clue-submit" disabled>उत्तर जाँचें</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= BRICK GAME (ORIGINAL) ================= -->
+  <main class="screen" id="screen-brick">
+    <div class="brick-wrap">
+      <div class="brick-hud">
+        <button class="icon-btn" id="btn-back" aria-label="वापस"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button>
+        <div class="lives">❤️ <span id="lives-count">4</span></div>
+        <button class="icon-btn" id="btn-refresh" aria-label="शफ़ल"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z"/></svg></button>
+        <button class="icon-btn" id="btn-sound" aria-label="ध्वनि"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9z"/></svg></button>
+      </div>
+
+      <div class="hero" id="hero">
+        <video id="hero-img" muted playsinline preload="auto"
+          src="https://akm-img-a-in.tosshub.com/sites/epaper/games/anarkali/assets/chain.mp4?v=4"></video>
+        <span id="hero-spark"></span>
+      </div>
+
+      <div class="caption" id="hero-caption">
+        <h2 id="hero-title">आपसी समानता वाले चार-चार</h2>
+        <p id="hero-sub">शब्दों का ग्रुप बनाएं</p>
+      </div>
+
+      <div class="solved-rows" id="solved-rows"></div>
+      <div class="grid" id="grid"></div>
+
+      <div class="action-row">
+        <button class="btn btn-ghost" id="btn-clear">साफ़ करें</button>
+        <button class="btn btn-primary" id="btn-submit">जमा करें</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= WIN / LOSE OVERLAYS ================= -->
+  <div class="result-overlay" id="screen-win">
+    <canvas id="confetti"></canvas>
+    <div class="result-card">
+      <h2>🎉 शाबाश!</h2>
+      <p id="win-sub">अनारकली को उसका हमसफ़र मिल गया!</p>
+      <video id="win-video" muted playsinline preload="none"></video>
+      <div class="result-actions">
+        <button class="btn btn-primary" data-replay>फिर खेलें</button>
+        <button class="btn btn-ghost" id="win-home">होम</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="result-overlay" id="screen-lose">
+    <div class="result-card">
+      <h2>😔 हार मत मानिए</h2>
+      <p>फिर से कोशिश कीजिए — अनारकली इंतज़ार कर रही है।</p>
+      <video id="lose-video" muted playsinline preload="none"></video>
+      <div class="result-actions">
+        <button class="btn btn-primary" data-replay>फिर खेलें</button>
+        <button class="btn btn-ghost" id="lose-home">होम</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+  <div class="modal" id="rules-modal" hidden>
+    <div class="modal-card">
+      <button class="modal-close" id="rules-close" aria-label="बंद करें">✕</button>
+      <h2>खेल के नियम</h2>
+      <ol class="rules-list">
+        <li>इस पहेली में चार-चार शब्दों के ग्रुप हैं।</li>
+        <li>आपको सही ग्रुप के सारे शब्द एकसाथ चुनने हैं।</li>
+        <li>ग़लत चुनने या सही, मौके बस 4 हैं।</li>
+      </ol>
+      <button class="btn btn-primary" id="rules-play">PLAY</button>
+    </div>
+  </div>
+
+  <div class="modal" id="settings-modal" hidden>
+    <div class="modal-card">
+      <button class="modal-close" id="settings-close" aria-label="बंद करें">✕</button>
+      <h2>सेटिंग्स</h2>
+      <div class="setting-row">
+        <span>ध्वनि प्रभाव</span>
+        <button class="toggle" id="toggle-sound" aria-pressed="true"><span></span></button>
+      </div>
+      <div class="setting-row">
+        <span>हिंदी फ़ॉन्ट आकार</span>
+        <div class="seg" id="font-size-seg">
+          <button data-size="s">छोटा</button>
+          <button data-size="m" class="is-active">मध्यम</button>
+          <button data-size="l">बड़ा</button>
+        </div>
+      </div>
+      <button class="btn btn-ghost" id="reset-stats">आँकड़े रीसेट करें</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="Anarkali.js"></script>
+<script src="clue.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

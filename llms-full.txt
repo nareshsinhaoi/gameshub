@@ -1,0 +1,93 @@
+# GameHub — Full Site Context for LLMs
+
+## About
+GameHub (https://gamehub.modulelabs.in/) is a free online gaming portal. Users can play 22+ browser-based games instantly without downloading, installing, or signing up. The site is mobile-friendly, ad-supported (via analytics), and designed for quick casual play.
+
+## Site Structure
+- Homepage: https://gamehub.modulelabs.in/
+- Games index: https://gamehub.modulelabs.in/games/
+- Contact: https://gamehub.modulelabs.in/contact.html
+- Feedback: https://gamehub.modulelabs.in/feedback.html
+- Privacy Policy: https://gamehub.modulelabs.in/privacy-policy.html
+- Terms of Service: https://gamehub.modulelabs.in/terms-of-service.html
+
+## Game Catalog
+
+### Puzzle & Logic
+- **Wordle** — https://gamehub.modulelabs.in/wordle/Wordle-ds-premimum-v4.html
+  Guess a 5-letter word in 6 tries with color-coded feedback.
+- **Sudoku** — https://gamehub.modulelabs.in/sudoku/sudoku-ds-premimum-v2.html
+  Classic 9x9 number puzzle with difficulty levels.
+- **Block Puzzle** — https://gamehub.modulelabs.in/block-puzzle/block-puzzle-blast-premium.html
+  Place blocks on a grid and clear full lines.
+- **Minesweeper** — https://gamehub.modulelabs.in/minesweeper/minesweeper.html
+  Reveal safe cells without hitting mines.
+- **Memory Match** — https://gamehub.modulelabs.in/memory/memory.html
+  Flip cards to find matching pairs.
+- **Connect 4** — https://gamehub.modulelabs.in/connect4/connect4.html
+  Drop discs to get four in a row against the computer.
+- **Hangman** — https://gamehub.modulelabs.in/hangman/hangman.html
+  Guess the hidden word letter by letter.
+- **Tic-Tac-Toe** — https://gamehub.modulelabs.in/tic-tac-toe/tic-tac-toe-ds-premimum-v1.html
+  Classic X vs O game against AI or friend.
+- **Word Search** — https://gamehub.modulelabs.in/word-search/Word-Search.html
+  Find hidden words in a letter grid.
+
+### Arcade & Action
+- **Snake** — https://gamehub.modulelabs.in/snake/snake.html
+  Eat food, grow longer, avoid walls and yourself.
+- **Tetris** — https://gamehub.modulelabs.in/tetris/tetris.html
+  Stack falling blocks and clear lines.
+- **Brick Breaker** — https://gamehub.modulelabs.in/brickbreaker/brickbreaker.html
+  Bounce a ball to destroy bricks with power-ups.
+- **Space Shooter** — https://gamehub.modulelabs.in/spaceshooter/spaceshooter.html
+  Shoot down invading alien ships.
+- **Flappy Bird** — https://gamehub.modulelabs.in/flappy/flappy.html
+  Tap to keep the bird flying through gaps.
+- **Endless Runner** — https://gamehub.modulelabs.in/runner/runner.html
+  Jump and slide to avoid obstacles.
+- **Hill Climb** — https://gamehub.modulelabs.in/hill-climb/hill-climb-ds-premimum-v3.html
+  Drive uphill, collect gems, don't flip.
+- **Speed** — https://gamehub.modulelabs.in/speed/SPEED.html
+  Reaction-based speed challenge.
+
+### Sports & Trivia
+- **Cricket** — https://gamehub.modulelabs.in/cricket/cricket.html
+  Time your shot to score runs.
+- **Daily GK Quiz** — https://gamehub.modulelabs.in/daily-gk-quiz/Daily-GK-Quiz.html
+  Test general knowledge with daily questions.
+- **Guess the Picture** — https://gamehub.modulelabs.in/guess-the-picture/Guess-the-Picture.html
+  Identify the image from a clue.
+- **Anarkali Kisko Mili** — https://gamehub.modulelabs.in/anarkali-kisko-mili/anarkali-kisko-mili-game-v2.html
+  Fun Bollywood-themed guessing game.
+- **Typing Speed** — https://gamehub.modulelabs.in/typing-speed/Typing-Speed.html
+  Measure your words-per-minute typing speed.
+
+## Features
+- Instant play in browser — no downloads or installs
+- Mobile-responsive design
+- Search bar to quickly find games
+- 22+ games across puzzle, arcade, sports, and trivia
+- Free to play, no account required
+- Dark red/black/yellow arcade theme
+
+## Technology
+- Static HTML/CSS/JS frontend
+- PHP backend for contact and feedback forms (Brevo/Sendinblue email API)
+- Google Analytics (G-4G7JPGMPJH) with anonymized IP
+- Hosted at gamehub.modulelabs.in
+
+## Contact
+- Email: hello@modulelabs.in
+- Contact form: https://gamehub.modulelabs.in/contact.html
+- Feedback form: https://gamehub.modulelabs.in/feedback.html
+
+## Legal
+- Privacy Policy: https://gamehub.modulelabs.in/privacy-policy.html
+- Terms of Service: https://gamehub.modulelabs.in/terms-of-service.html
+
+## Audience
+Casual gamers of all ages looking for quick, free browser games. No specific skill level required. Suitable for desktop and mobile users.
+
+## Content Policy
+All games are original or licensed. No user-generated content is publicly displayed. Feedback and contact submissions are private and used only for support and improvement.
