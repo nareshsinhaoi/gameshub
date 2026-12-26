@@ -4,7 +4,7 @@
 
 A collection of classic and casual games built with **pure HTML, CSS, and JavaScript**. Zero dependencies, zero build step — just open and play.
 
-![GameHub](https://gamehub.modulelabs.in/og-cover.jpg)
+![GameHub](https://gamehub.modulelabs.in/Gemini_Generated_Image_a86eb422f4ae8f53.png)
 
 ---
 
