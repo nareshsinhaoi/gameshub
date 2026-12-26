@@ -1,0 +1,53 @@
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;font-family:Fredoka,system-ui,sans-serif;color:#fff;text-align:center;padding:12px;background:radial-gradient(circle at 12% 18%,#22d3ee88 0 60px,transparent 260px),radial-gradient(circle at 88% 28%,#f472b699 0 70px,transparent 280px),radial-gradient(130% 45% at 0 108%,#06b6d4 45%,transparent 46%),radial-gradient(130% 55% at 100% 110%,#a21caf 45%,transparent 46%),radial-gradient(2px 2px at 20px 30px,#fff9,transparent) 0 0/110px 130px,linear-gradient(160deg,#1e0b57,#4c1d95 55%,#1e1b6e);background-attachment:fixed}
+header,main,article{max-width:1280px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+h1{font-size:clamp(26px,6vw,44px);color:#fde047;text-shadow:0 4px 0 #9d174d,0 0 24px #f472b6}
+header img{max-height:42px;max-width:110px;background:#fff;border-radius:10px;padding:4px}
+a{color:#fff;font-weight:700;text-decoration:none;background:#ffffff26;padding:8px 14px;border-radius:12px}
+main{display:grid;grid-template-columns:200px minmax(0,1fr) 200px;gap:14px;align-items:start}
+aside{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:22px;background:#ffffff1c;border:2px solid #ffffff38;box-shadow:0 12px 30px #0005}
+h2{font-size:18px;color:#fde047}
+button{font-family:inherit;font-size:16px;font-weight:700;padding:11px 14px;border:0;border-radius:16px;background:#fff;color:#3b1a8f;box-shadow:0 5px 0 #a78bfa;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #a78bfa}
+button:disabled{opacity:.5;cursor:default}
+small{display:block;font-size:12px;font-weight:500}
+.go,.levels button.on{background:linear-gradient(#fde047,#fb923c);color:#4a1d00;box-shadow:0 5px 0 #c2410c}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stats div{background:#fff;color:#4c1d95;border-radius:16px;padding:6px;font-size:13px}
+.stats b{display:block;font-size:22px}
+.track{height:12px;margin:12px 0;border-radius:8px;background:#ffffff33;overflow:hidden}
+.track i{display:block;height:100%;background:linear-gradient(90deg,#4ade80,#22d3ee);transition:width 1s linear}
+.track i.low{background:#fb7185}
+#board{--c:4;--r:3;display:grid;grid-template-columns:repeat(var(--c),1fr);gap:8px;margin:auto;width:min(100%,calc((100vh - 230px) * var(--c) / var(--r)));min-width:min(100%,420px)}
+#board.l1{--r:4}
+#board.l2{--c:5;--r:4}
+#board.l3{--c:6;--r:5}
+#board .card{aspect-ratio:1;padding:0;background:none;box-shadow:none;perspective:700px;transform:none;min-width:0}
+.card span{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .4s}
+.card.up span{transform:rotateY(180deg)}
+.card i{position:absolute;inset:0;display:grid;place-items:center;border-radius:16%;border:3px solid #fff;font-style:normal;backface-visibility:hidden;-webkit-backface-visibility:hidden;font-size:clamp(26px,5vw,52px)}
+.back{background:linear-gradient(135deg,#c084fc 0 50%,#7c3aed 50%);color:#fff;text-shadow:0 3px 0 #4c1d95;box-shadow:0 6px 0 #4c1d95}
+.face{background:#fff;transform:rotateY(180deg)}
+.card.done .face{background:#dcfce7;border-color:#4ade80;box-shadow:0 0 18px #4ade80}
+#board.paused{filter:blur(12px);pointer-events:none}
+article{max-width:700px;margin-top:20px;line-height:1.6;opacity:.9;font-size:14px}
+dialog{margin:auto;max-width:min(92vw,420px);border:4px solid #fde047;border-radius:24px;padding:24px;background:#3b1a8f;color:#fff;overflow:hidden}
+dialog::backdrop{background:#0c0427cc}
+dialog ul{margin:12px 0 16px 18px;text-align:left;line-height:1.7}
+#end p{margin:14px 0 20px}
+#confetti i{position:absolute;top:-10px;width:8px;height:14px;animation:fall 2.2s ease-in forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(320px) rotate(540deg);opacity:0}}
+@media(max-width:900px){
+  main{grid-template-columns:1fr 1fr}
+  .play{grid-column:1/-1;order:-1}
+  #board{width:100%;min-width:0;max-width:560px}
+}
+@media(max-width:520px){
+  #board{--c:3}
+  #board.l1,#board.l2{--c:4}
+  #board.l3{--c:5}
+  #board{gap:6px}
+  .stats b{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){.card span{transition:none}#confetti{display:none}}

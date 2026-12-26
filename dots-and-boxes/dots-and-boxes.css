@@ -1,0 +1,54 @@
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;font-family:Fredoka,system-ui,sans-serif;color:#fff;text-align:center;padding:12px;background:radial-gradient(700px 400px at 10% 0,#2563ebaa,transparent),radial-gradient(700px 500px at 100% 100%,#c026d377,transparent),linear-gradient(#ffffff0d 1px,transparent 1px) 0 0/36px 36px,linear-gradient(90deg,#ffffff0d 1px,transparent 1px) 0 0/36px 36px,#0b1a3f;background-attachment:fixed}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:1150px;margin:0 auto 12px}
+header h1{font-size:clamp(22px,5.5vw,40px);text-shadow:0 0 16px #38bdf8,0 3px 0 #1d4ed8}
+header img{max-height:42px;max-width:110px;background:#fff;border-radius:10px;padding:4px}
+a{color:#7dd3fc;font-weight:700;text-decoration:none}
+main{display:grid;grid-template-columns:220px minmax(0,1fr) 220px;gap:14px;max-width:1150px;margin:auto;align-items:start}
+aside{display:flex;flex-direction:column;gap:10px;background:#ffffff14;border:1px solid #7dd3fc55;border-radius:18px;padding:14px;box-shadow:0 0 24px #38bdf833}
+aside h2{font-size:18px;color:#7dd3fc}
+label{display:flex;flex-direction:column;gap:4px;text-align:left;font-size:13px}
+select,input,button{font-family:inherit;font-size:15px;font-weight:700;border-radius:12px;padding:9px 12px;border:2px solid #7dd3fc;background:#10255c;color:#fff;width:100%}
+button{cursor:pointer;width:auto}
+aside button{width:100%}
+button:hover{filter:brightness(1.2)}
+button:disabled{opacity:.4;cursor:default}
+.go{background:linear-gradient(#fde047,#f59e0b);border-color:#fef08a;color:#3b1d00}
+.scores{display:flex;justify-content:center;gap:10px}
+.score{min-width:120px;padding:8px 14px;border-radius:14px;background:#ffffff1f;border:2px solid transparent;font-weight:700}
+.score.on{border-color:#fde047;box-shadow:0 0 18px #fde04788}
+#msg{margin:8px 0;min-height:22px}
+.board{position:relative;width:min(100%,560px,calc(100vh - 190px));min-width:min(100%,280px);margin:auto;border-radius:18px;padding:8px;background:repeating-linear-gradient(#fffdf5 0 27px,#cfe0f5 27px 28px);box-shadow:0 0 0 5px #38bdf8,0 0 40px #38bdf877}
+svg{display:block;width:100%;touch-action:manipulation}
+.edge{cursor:pointer;outline:none}
+.edge .line{stroke:#c3cfdf;stroke-width:5;stroke-linecap:round;stroke-dasharray:6 12}
+.edge .hit{stroke:transparent;stroke-width:34}
+.edge:hover .line,.edge:focus-visible .line{stroke:#64748b;stroke-width:8}
+.edge.p0 .line{stroke:#1d4ed8;stroke-width:9;stroke-dasharray:none}
+.edge.p1 .line{stroke:#dc2626;stroke-width:9;stroke-dasharray:none}
+.edge.hint .line{stroke:#f59e0b;stroke-width:12;animation:blink .5s infinite alternate}
+.hatch{fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;opacity:0;stroke-dasharray:1;stroke-dashoffset:1}
+.hatch.on{opacity:.45;animation:draw .9s forwards}
+.hatch.c0{stroke:#2563eb}
+.hatch.c1{stroke:#ef4444}
+.letter{font-family:Caveat,cursive;paint-order:stroke;stroke:#fff;stroke-width:8}
+.letter.c0{fill:#172554}
+.letter.c1{fill:#7f1d1d}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes blink{to{opacity:.3}}
+.paused{position:absolute;inset:0;display:grid;place-content:center;background:#0b1a3fee;border-radius:18px;font-size:32px;font-weight:700}
+article{max-width:700px;margin:20px auto;font-size:14px;opacity:.85;line-height:1.6}
+[hidden]{display:none!important}
+dialog{margin:auto;border:3px solid #7dd3fc;border-radius:20px;padding:24px;max-width:min(92vw,420px);color:#fff;background:#10255c;overflow:hidden}
+dialog::backdrop{background:#020617cc}
+dialog ul{margin:12px 0 16px 18px;line-height:1.7;text-align:left}
+#end h2{font-size:32px;color:#fde047}
+#end p{margin:12px 0 18px}
+#confetti i{position:absolute;top:-10px;width:8px;height:14px;animation:fall 2.2s ease-in forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(320px) rotate(540deg);opacity:0}}
+@media(max-width:860px){
+  main{grid-template-columns:1fr 1fr}
+  .play{grid-column:1/-1;order:-1}
+  .board{width:100%;max-width:520px}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}

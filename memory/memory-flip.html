@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memory Flip: Free Online Card Matching Game | GameHub</title>
+<meta name="description" content="Play Memory Flip, a free online card matching game. Four levels from Easy to Expert, with hints and sound. Train your memory, no download.">
+<meta name="keywords" content="memory flip, memory game, card matching game, brain game online, free memory game">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#2b1270">
+<link rel="shortcut icon" href="https://gamehub.modulelabs.in/favicon/favicon.ico" type="image/x-icon">
+<link rel="apple-touch-icon" sizes="180x180" href="https://gamehub.modulelabs.in/favicon/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://gamehub.modulelabs.in/favicon/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="https://gamehub.modulelabs.in/favicon/favicon-16x16.png">
+<link rel="manifest" href="https://gamehub.modulelabs.in/favicon/site.webmanifest">
+
+<link rel="canonical" href="https://gamehub.modulelabs.in/memory/memory-flip.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GameHub">
+<meta property="og:title" content="Memory Flip: Free Online Card Matching Game">
+<meta property="og:description" content="Match all the pairs before time runs out. Four levels, hints and sound.">
+<meta property="og:url" content="https://gamehub.modulelabs.in/memory/memory-flip.html">
+<meta property="og:image" content="https://gamehub.modulelabs.in/og-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Memory Flip","url":"https://gamehub.modulelabs.in/memory/memory-flip.html","genre":"Puzzle","applicationCategory":"GameApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}</script>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="memory-flip.css">
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4G7JPGMPJH"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+gtag('js', new Date());
+gtag('config', 'G-4G7JPGMPJH', {
+  'send_page_view': true,
+  'anonymize_ip': true,
+  'allow_google_signals': false
+});
+</script>
+
+</head>
+<body>
+<header>
+  <a href="../index.html">← Games</a>
+  <h1>Memory Flip</h1>
+  <img src="https://ik.imagekit.io/isaaopk8o/assets/games/ml-logo.png" alt="Module Labs">
+</header>
+<main>
+  <aside class="levels">
+    <h2>Choose level</h2>
+    <button data-l="0">Easy<small>6 pairs · 45s</small></button>
+    <button data-l="1">Medium<small>8 pairs · 55s</small></button>
+    <button data-l="2">Hard<small>10 pairs · 65s</small></button>
+    <button data-l="3">Expert<small>15 pairs · 90s</small></button>
+  </aside>
+  <section class="play">
+    <div class="stats">
+      <div>⏱ Time<b id="time"></b></div><div>🏆 Score<b id="score"></b></div>
+      <div>🃏 Pairs<b id="pairs"></b></div><div>🔁 Moves<b id="moves"></b></div>
+    </div>
+    <div class="track"><i id="bar"></i></div>
+    <div id="board"></div>
+  </section>
+  <aside>
+    <h2>Controls</h2>
+    <button id="pause"></button>
+    <button id="hint"></button>
+    <button id="mute"></button>
+    <button id="how">📖 How to play</button>
+    <button id="restart" class="go">↻ Restart</button>
+    <p id="best"></p>
+  </aside>
+</main>
+<article>
+  <h2>Play Memory Flip online</h2>
+  <p>Memory Flip is a free card matching game that exercises your memory and focus. Turn over two cards at a time and find every pair before the timer ends.</p>
+</article>
+<dialog id="rules">
+  <h2>How to play</h2>
+  <ul>
+    <li>Flip two cards. Matching pictures stay open.</li>
+    <li>Find all pairs before time runs out. The timer starts on your first flip.</li>
+    <li>Each pair scores 100, plus a bonus for matches in a row. Time left adds to your score.</li>
+    <li>Hint shows the hidden cards for one second. You get 3 per game.</li>
+  </ul>
+  <form method="dialog"><button class="go">Got it</button></form>
+</dialog>
+<dialog id="end">
+  <div id="confetti"></div>
+  <h2 id="endTitle"></h2>
+  <p id="endText"></p>
+  <form method="dialog"><button id="again" class="go"></button> <button>See board</button></form>
+</dialog>
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const LEVELS = [[6,45],[8,55],[10,65],[15,90]];
+const ICONS = ['🦁','🐼','🦊','🐸','🐙','🦋','🍓','🍕','🚀','🎈','⚽','🎸','🌵','🌈','👑'];
+let level = 0, open, found, moves, score, streak, time, hints, started, paused, over, peeking, waits, audio, muted = false;
+try { muted = localStorage.getItem('flipMuted') === '1'; } catch(e){}
+
+function beep(freq, len){
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if(muted || !Ctx) return;
+  audio = audio || new Ctx(); audio.resume();
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+  o.type = 'triangle'; o.frequency.value = freq;
+  g.gain.setValueAtTime(.2, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + len);
+}
+const shuffle = a => { for(let i = a.length - 1; i > 0; i--){ const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const later = (fn, ms) => waits.push(setTimeout(fn, ms));
+const best = () => { try { return +localStorage.getItem('flipBest' + level) || 0; } catch(e){ return 0; } };
+
+function start(){
+  (waits || []).forEach(clearTimeout); waits = [];
+  open = []; found = moves = score = streak = 0; time = LEVELS[level][1]; hints = 3;
+  started = paused = over = peeking = false;
+  const n = LEVELS[level][0], icons = shuffle([...ICONS]).slice(0, n);
+  $('board').textContent = '';
+  $('board').className = 'l' + level;
+  shuffle([...icons, ...icons]).forEach(icon => {
+    const c = document.createElement('button');
+    c.className = 'card'; c.dataset.icon = icon; c.setAttribute('aria-label', 'Hidden card');
+    c.innerHTML = '<span><i class="back">?</i><i class="face">' + icon + '</i></span>';
+    c.addEventListener('click', () => flip(c));
+    $('board').appendChild(c);
+  });
+  draw();
+}
+
+function draw(){
+  const [n, total] = LEVELS[level];
+  $('time').textContent = Math.floor(time / 60) + ':' + String(time % 60).padStart(2, '0');
+  $('score').textContent = score; $('pairs').textContent = found + '/' + n; $('moves').textContent = moves;
+  $('bar').style.width = time / total * 100 + '%';
+  $('bar').classList.toggle('low', time <= 10);
+  $('pause').textContent = paused ? '▶ Play' : '⏸ Pause';
+  $('pause').disabled = over;
+  $('hint').textContent = '👁 Hint (' + hints + ')';
+  $('hint').disabled = over || paused || peeking || !hints;
+  $('mute').textContent = muted ? '🔇 Muted' : '🔊 Sound on';
+  $('best').textContent = 'Best score: ' + best();
+  $('board').classList.toggle('paused', paused);
+  document.querySelectorAll('[data-l]').forEach(b => b.classList.toggle('on', +b.dataset.l === level));
+}
+
+function flip(c){
+  if(over || paused || peeking || open.length === 2 || c.classList.contains('up')) return;
+  started = true; c.classList.add('up'); c.setAttribute('aria-label', c.dataset.icon);
+  open.push(c); beep(500, .08);
+  if(open.length < 2) return;
+  moves++;
+  const [a, b] = open;
+  if(a.dataset.icon === b.dataset.icon){
+    a.classList.add('done'); b.classList.add('done'); open = [];
+    found++; score += 100 + streak++ * 25; beep(880, .25);
+    if(found === LEVELS[level][0]) finish(true);
+  } else {
+    streak = 0;
+    later(() => { open.forEach(x => { x.classList.remove('up'); x.setAttribute('aria-label', 'Hidden card'); }); open = []; }, 800);
+  }
+  draw();
+}
+
+function finish(won){
+  over = true;
+  if(won){
+    score += time * 10;
+    if(score > best()) try { localStorage.setItem('flipBest' + level, score); } catch(e){}
+  }
+  draw();
+  $('endTitle').textContent = won ? '🏆 Congratulations!' : '⏰ Try again!';
+  $('endText').textContent = won ? 'All pairs found in ' + moves + ' moves. Score: ' + score
+    : 'Time is up. You found ' + found + ' of ' + LEVELS[level][0] + ' pairs.';
+  $('again').textContent = won ? 'Play again' : 'Try again';
+  $('confetti').innerHTML = won ? Array.from({length:40}, (_, i) =>
+    '<i style="left:' + Math.random()*100 + '%;animation-delay:' + Math.random() + 's;background:hsl(' + i*47 + ',90%,60%)"></i>').join('') : '';
+  (won ? [523,659,784,1047] : [330,247,196]).forEach((f, i) => later(() => beep(f, .3), i * 160));
+  later(() => $('end').showModal(), 700);
+}
+
+setInterval(() => {
+  if(!started || paused || over || document.hidden || $('rules').open) return;
+  time--; draw();
+  if(time <= 0) finish(false);
+}, 1000);
+
+document.querySelectorAll('[data-l]').forEach(b => b.addEventListener('click', () => { level = +b.dataset.l; start(); }));
+$('restart').addEventListener('click', start);
+$('again').addEventListener('click', start);
+$('pause').addEventListener('click', () => { paused = !paused; draw(); });
+$('how').addEventListener('click', () => $('rules').showModal());
+$('mute').addEventListener('click', () => {
+  muted = !muted; try { localStorage.setItem('flipMuted', muted ? '1' : '0'); } catch(e){}
+  draw();
+});
+$('hint').addEventListener('click', () => {
+  if(open.length === 2) return;
+  hints--; peeking = true;
+  const hidden = [...document.querySelectorAll('.card:not(.up)')];
+  hidden.forEach(c => c.classList.add('up'));
+  later(() => { hidden.forEach(c => c.classList.remove('up')); peeking = false; draw(); }, 1000);
+  draw();
+});
+start();
+})();
+</script>
+</body>
+</html>

@@ -135,6 +135,49 @@ footer a:hover{color:var(--yellow)}
   .btn{padding:6px 10px;font-size:10px}
   .stat{padding:4px 7px;font-size:10px}
 }
+/* larger, readable cards */
+:root{--up:34px;--down:14px}
+.card{justify-content:flex-start;padding:4px 5px}
+.card .corner{flex-direction:row;justify-content:space-between;width:100%;font-size:clamp(15px,2.4vw,26px);letter-spacing:-.5px}
+.card .center{font-size:clamp(24px,5.5vw,60px);top:24%}
+.card.back::after{font-size:clamp(18px,3vw,32px)}
+.col{padding-top:var(--off,0px)}
+.col::after{content:"";display:block;aspect-ratio:2.5/3.5}
+@media(max-width:720px){
+  :root{--up:26px;--down:9px}
+  main{padding:6px 2px 24px}
+  .table{border-width:3px;padding:6px 3px}
+  .top-row,.columns{gap:2px}
+  .card{padding:3px 2px;border-radius:4px}
+  .card .corner{font-size:clamp(13px,4.1vw,18px);letter-spacing:-1px}
+}
+/* classic deck look */
+.card{container-type:inline-size;padding:0;border-radius:7%/5%;background:linear-gradient(155deg,#fff 60%,#f1eee6);font-family:Georgia,"Times New Roman",serif}
+.card.red{color:#c4121a}
+.card i,.card b{font-style:normal}
+.card .corner{position:absolute;top:3cqw;left:5cqw;width:auto;gap:2cqw;justify-content:flex-start;font-size:23cqw;line-height:1;font-weight:700}
+.card .corner.bottom{top:auto;left:auto;right:5cqw;bottom:3cqw;transform:rotate(180deg)}
+.pips,.court{position:absolute;inset:25cqw 12cqw;pointer-events:none}
+.pips i{position:absolute;transform:translate(-50%,-50%);font-size:21cqw;line-height:1}
+.pips i.flip{transform:translate(-50%,-50%) rotate(180deg)}
+.pips.n9 i,.pips.n10 i{font-size:19cqw}
+.pips.nA i{font-size:52cqw}
+.court{inset:28cqw 11cqw;border:1.5cqw double currentColor;border-radius:4cqw;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2cqw;background:repeating-linear-gradient(45deg,#ffe9a8 0 6cqw,#ffdf80 6cqw 12cqw)}
+.court b{font-size:48cqw;line-height:1.1}
+.court i{font-size:16cqw;line-height:1;align-self:flex-start}
+.court i:last-child{align-self:flex-end;transform:rotate(180deg)}
+.card.back{background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(255,212,0,.22) 6px 7px),repeating-linear-gradient(-45deg,#7a0d0d 0 6px,rgba(255,212,0,.35) 6px 7px);background-color:#7a0d0d;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.5),inset 0 0 0 1.5px #ffd400}
+/* small screens: one large suit is clearer than many tiny pips */
+@media(max-width:720px){
+  .card .corner{font-size:31cqw;left:3cqw;gap:0;letter-spacing:-.08em}
+  .card .corner.bottom{display:none}
+  .pips,.court{inset:36cqw 6cqw 6cqw}
+  .pips i{display:none}
+  .pips i:first-child{display:block;left:50%!important;top:50%!important;font-size:62cqw;transform:translate(-50%,-50%)}
+  .court i{display:none}
+  .court{justify-content:center}
+  .court b{font-size:58cqw}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -244,6 +287,16 @@ footer a:hover{color:var(--yellow)}
   let drawMode = 1;
   let autoRunning = false;
 
+  const L=18, M=50, R=82;
+  const two = y => [[L,y],[R,y]];
+  const four = [...two(8), ...two(92)];
+  const six = [...two(8), ...two(50), ...two(92)];
+  const eight = [...two(8), ...two(36), ...two(64), ...two(92)];
+  const PIPS = {
+    A:[[M,50]], 2:[[M,8],[M,92]], 3:[[M,8],[M,50],[M,92]], 4:four, 5:[...four,[M,50]],
+    6:six, 7:[...six,[M,29]], 8:[...six,[M,29],[M,71]], 9:[...eight,[M,50]], 10:[...eight,[M,22],[M,78]]
+  };
+
   function rankValue(r){ return RANKS.indexOf(r) + 1; }
 
   function canPlaceOnFoundation(card, pile){
@@ -257,7 +310,7 @@ footer a:hover{color:var(--yellow)}
     if(!card) return false;
     const top = targetCol.length ? targetCol[targetCol.length - 1] : null;
     if(!top) return card.rank === 'K';
-    return top.up && card.color !== top.color && rankValue(card.rank) === rankValue(top.rank) + 1;
+    return top.up && card.color !== top.color && rankValue(card.rank) === rankValue(top.rank) - 1;
   }
 
   function buildDeck(){
@@ -342,11 +395,19 @@ footer a:hover{color:var(--yellow)}
 
   function cardHTML(card, extraClass, isBack){
     if(isBack) return '<div class="card back ' + (extraClass||'') + '"></div>';
-    return '<div class="card ' + card.color + ' ' + (extraClass||'') + '">' +
-      '<div class="corner"><span>' + card.rank + '</span><span>' + card.suit + '</span></div>' +
-      '<div class="center">' + card.suit + '</div>' +
-      '<div class="corner bottom" style="transform:rotate(180deg)"><span>' + card.rank + '</span><span>' + card.suit + '</span></div>' +
-      '</div>';
+    const idx = '<span>' + card.rank + '</span><span>' + card.suit + '\uFE0E</span>';
+    const suit = card.suit + '\uFE0E';
+    const court = {J:'\u265E', Q:'\u265B', K:'\u265A'}[card.rank];
+    let face;
+    if(court){
+      face = '<div class="court"><i>' + suit + '</i><b>' + court + '\uFE0E</b><i>' + suit + '</i></div>';
+    } else {
+      face = '<div class="pips n' + card.rank + '">' + PIPS[card.rank].map(p =>
+        '<i style="left:' + p[0] + '%;top:' + p[1] + '%"' + (p[1] > 50 ? ' class="flip"' : '') + '>' + suit + '</i>').join('') + '</div>';
+    }
+    return '<div class="card ' + card.color + ' ' + (extraClass||'') + '" aria-label="' + card.rank + card.suit + '">' +
+      '<div class="corner">' + idx + '</div>' + face +
+      '<div class="corner bottom">' + idx + '</div></div>';
   }
 
   function render(){
@@ -381,20 +442,20 @@ footer a:hover{color:var(--yellow)}
       const colEl = document.createElement('div');
       colEl.className = 'col';
       colEl.dataset.col = ci;
-      let maxTop = 0;
+      let ups = 0, downs = 0;
       col.forEach((card, idx) => {
         const wrap = document.createElement('div');
         const sel = selected && selected.source === 'column' && selected.col === ci && idx >= selected.idx;
         wrap.innerHTML = cardHTML(card, sel ? 'selected' : '', !card.up);
         const cardEl = wrap.firstChild;
-        const topPx = idx * 22;
-        cardEl.style.top = topPx + 'px';
+        const off = 'calc(var(--up) * ' + ups + ' + var(--down) * ' + downs + ')';
+        cardEl.style.top = off;
+        colEl.style.setProperty('--off', off);
+        if(card.up) ups++; else downs++;
         cardEl.dataset.col = ci;
         cardEl.dataset.idx = idx;
         colEl.appendChild(cardEl);
-        maxTop = topPx;
       });
-      colEl.style.minHeight = Math.max(130, maxTop + 115) + 'px';
       columnsEl.appendChild(colEl);
     });
 
@@ -411,11 +472,24 @@ footer a:hover{color:var(--yellow)}
     }
 
     if(target.closest('#waste')){
+      if(e.detail === 2){
+        const before = moves;
+        onWasteDoubleClick();
+        if(moves !== before) return;
+      }
       onWasteClick();
       return;
     }
 
     const foundEl = target.closest('.foundation');
+    if(e.detail === 2){
+      const c = target.closest('.card');
+      if(c && c.dataset.col !== undefined){
+        const before = moves;
+        onColumnDoubleClick(+c.dataset.col, +c.dataset.idx);
+        if(moves !== before) return;
+      }
+    }
     if(foundEl){
       const fi = foundEls.indexOf(foundEl);
       if(fi !== -1){
@@ -440,20 +514,6 @@ footer a:hover{color:var(--yellow)}
       if(!isNaN(ci)){
         onColumnEmptyClick(ci);
       }
-    }
-  });
-
-  tableEl.addEventListener('dblclick', function(e){
-    const cardEl = e.target.closest('.card');
-    if(!cardEl) return;
-    if(cardEl.dataset.col !== undefined){
-      const ci = parseInt(cardEl.dataset.col, 10);
-      const idx = parseInt(cardEl.dataset.idx, 10);
-      if(!isNaN(ci) && !isNaN(idx)){
-        onColumnDoubleClick(ci, idx);
-      }
-    } else if(cardEl.closest('#waste')){
-      onWasteDoubleClick();
     }
   });
 
@@ -787,6 +847,7 @@ footer a:hover{color:var(--yellow)}
       let startIdx = col.length - 1;
       while(startIdx > 0 && col[startIdx - 1].up) startIdx--;
       const card = col[startIdx];
+      if(startIdx === 0 && card.rank === 'K') continue;
       for(let ti = 0; ti < 7; ti++){
         if(ti === ci) continue;
         if(canPlaceOnColumn(card, columns[ti])){
@@ -794,6 +855,15 @@ footer a:hover{color:var(--yellow)}
           msgEl.textContent = '💡 Hint: move ' + card.rank + card.suit + ' to column ' + (ti + 1);
           return;
         }
+      }
+    }
+    if(waste.length){
+      const w = waste[waste.length - 1];
+      const ti = columns.findIndex(c => canPlaceOnColumn(w, c));
+      if(ti !== -1){
+        highlightWaste();
+        msgEl.textContent = '💡 Hint: move waste ' + w.rank + w.suit + ' to column ' + (ti + 1);
+        return;
       }
     }
     msgEl.textContent = stock.length || waste.length

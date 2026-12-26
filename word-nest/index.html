@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word Nest: Free Online Word Puzzle Game | GameHub</title>
+<meta name="description" content="Play Word Nest, a free online word puzzle. Make words from 7 letters using the centre letter, with hints and sound. No download or signup.">
+<meta name="keywords" content="word nest, word game, word puzzle online, make words from letters, free word games">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="canonical" href="https://gamehub.modulelabs.in/word-nest/index.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GameHub">
+<meta property="og:title" content="Word Nest: Free Online Word Puzzle Game | GameHub">
+<meta property="og:description" content="Play Word Nest, a free online word puzzle. Make words from 7 letters using the centre letter, with hints and sound. No download or signup.">
+<meta property="og:url" content="https://gamehub.modulelabs.in/word-nest/index.html">
+<meta property="og:image" content="https://gamehub.modulelabs.in/og-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Word Nest: Free Online Word Puzzle Game | GameHub">
+<meta name="twitter:description" content="Play Word Nest, a free online word puzzle. Make words from 7 letters using the centre letter, with hints and sound. No download or signup.">
+<meta name="twitter:image" content="https://gamehub.modulelabs.in/og-cover.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": ["VideoGame", "WebApplication"], "name": "Word Nest", "url": "https://gamehub.modulelabs.in/word-nest/index.html", "description": "Play Word Nest, a free online word puzzle. Make words from 7 letters using the centre letter, with hints and sound. No download or signup.", "image": "https://gamehub.modulelabs.in/og-cover.jpg", "genre": "Word puzzle", "applicationCategory": "GameApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}}</script>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="word-nest.css?v=2">
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4G7JPGMPJH"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+gtag('js', new Date());
+gtag('config', 'G-4G7JPGMPJH', {
+  'send_page_view': true,
+  'anonymize_ip': true,
+  'allow_google_signals': false
+});
+</script>
+
+</head>
+<body>
+<div class="flies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<header>
+  <a href="../index.html">← Games</a>
+  <h1>Word Nest</h1>
+  <img src="https://www.modulelabs.in/img/logo_1.png" alt="Module Labs">
+</header>
+<main>
+  <aside>
+    <h2>Controls</h2>
+    <button id="pause">⏸ Pause</button>
+    <button id="hint"></button>
+    <button id="mute"></button>
+    <button id="how">📖 How to play</button>
+    <button id="next" class="go">New puzzle</button>
+  </aside>
+  <section class="play">
+    <p id="msg" role="status"></p>
+    <div id="entry"></div>
+    <div id="hive"></div>
+    <div class="row">
+      <button id="del">⌫ Delete</button>
+      <button id="shuffle" aria-label="Shuffle letters">🔄</button>
+      <button id="enter" class="go">Enter</button>
+    </div>
+  </section>
+  <aside>
+    <h2>Your progress</h2>
+    <progress id="bar" value="0"></progress>
+    <div id="stats"></div>
+    <h2>Found words</h2>
+    <ul id="found"></ul>
+  </aside>
+</main>
+<article>
+  <h2>Play Word Nest online</h2>
+  <p>Word Nest is a free word puzzle for mobile and desktop. Build words from seven letters, always using the golden centre letter, and reach the target score before time runs out.</p>
+</article>
+<dialog id="rules">
+  <h2>How to play</h2>
+  <ul>
+    <li>Make words of 4 or more letters.</li>
+    <li>Every word must use the golden centre letter. Letters may repeat.</li>
+    <li>A 4-letter word scores 1 point. Longer words score 1 point per letter.</li>
+    <li>A word using all 7 letters earns 7 bonus points.</li>
+    <li>Reach the target score within 6 minutes to win.</li>
+    <li>You get 3 hints. Proper names and hyphenated words do not count.</li>
+  </ul>
+  <form method="dialog"><button class="go">Got it</button></form>
+</dialog>
+<dialog id="end">
+  <h2 id="endTitle"></h2>
+  <p id="endText"></p>
+  <form method="dialog"><button id="again" class="go"></button> <button>See words</button></form>
+</dialog>
+<script src="word-nest-words.js"></script>
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const TARGET = 40, TIME = 360;
+let index = Math.floor(Date.now() / 864e5) % PUZZLES.length;
+let puzzle, valid, outer, typed, found, score, seconds, hints, paused, over, audio, muted = false;
+try { muted = localStorage.getItem('nestMuted') === '1'; } catch(e){}
+
+function beep(freq, len){
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if(muted || !Ctx) return;
+  audio = audio || new Ctx(); audio.resume();
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+  o.type = 'triangle'; o.frequency.value = freq;
+  g.gain.setValueAtTime(.2, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + len);
+}
+const say = text => { $('msg').textContent = text; };
+
+function start(){
+  puzzle = PUZZLES[index];
+  valid = new Set(puzzle.words.split(' '));
+  outer = puzzle.letters.slice(1).split('');
+  typed = ''; found = []; score = 0; seconds = TIME; hints = 3; paused = false; over = false;
+  say('Use the centre letter in every word.');
+  drawHive(); draw();
+}
+
+function drawHive(){
+  $('hive').textContent = '';
+  [puzzle.letters[0], ...outer].forEach((letter, i) => {
+    const b = document.createElement('button');
+    b.className = 'hex p' + i; b.textContent = letter;
+    b.addEventListener('click', () => { add(letter); b.blur(); });
+    $('hive').appendChild(b);
+  });
+}
+
+function draw(){
+  $('entry').textContent = typed;
+  $('bar').max = TARGET; $('bar').value = score;
+  const m = Math.floor(seconds / 60), s = seconds % 60;
+  const clock = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+  const rank = ['🥚 Egg', '🐣 Hatchling', '🐦 Songbird', '🦅 Sky Glider', '👑 Nest Master'][Math.min(4, Math.floor(score / TARGET * 4))];
+  $('stats').innerHTML = '<strong>' + rank + '</strong><div class="tiles">' +
+    [[score + ' / ' + TARGET, 'Points'], [found.length, 'Words'], [clock, 'Time left'], [hints, 'Hints']]
+      .map(t => '<div><b>' + t[0] + '</b>' + t[1] + '</div>').join('') + '</div>';
+  $('found').innerHTML = [...found].sort().map(w => '<li>' + w + '</li>').join('');
+  $('hive').classList.toggle('paused', paused);
+  $('pause').textContent = paused ? '▶ Play' : '⏸ Pause';
+  $('hint').textContent = '💡 Hint (' + hints + ')';
+  $('mute').textContent = muted ? '🔇 Muted' : '🔊 Sound on';
+  $('pause').disabled = over;
+  ['hint','enter','del','shuffle'].forEach(id => { $(id).disabled = over || paused || (id === 'hint' && !hints); });
+}
+
+function add(letter){
+  if(paused || over || typed.length > 18) return;
+  typed += letter; beep(520, .07); draw();
+}
+
+function submit(){
+  if(paused || over || !typed) return;
+  const w = typed; typed = '';
+  const error = w.length < 4 ? 'Too short.' : !w.includes(puzzle.letters[0]) ? 'Use the centre letter.'
+    : found.includes(w) ? 'Already found.' : !valid.has(w) ? 'Not in the word list.' : '';
+  if(error){ say(error); beep(180, .25); draw(); return; }
+  const all = [...puzzle.letters].every(c => w.includes(c));
+  const points = (w.length === 4 ? 1 : w.length) + (all ? 7 : 0);
+  found.push(w); score += points;
+  say((all ? 'All seven letters! ' : 'Nice! ') + '+' + points);
+  beep(880, .25); draw();
+  if(score >= TARGET) finish(true);
+}
+
+function finish(won){
+  over = true; draw();
+  $('endTitle').textContent = won ? '🏆 Congratulations!' : '⏰ Try again!';
+  $('endText').textContent = won ? 'You reached ' + score + ' points with ' + (TIME - seconds) + ' seconds used.'
+    : 'You scored ' + score + ' of ' + TARGET + ' points.';
+  $('again').textContent = won ? 'Next puzzle' : 'Try again';
+  $('again').dataset.won = won ? '1' : '';
+  (won ? [523,659,784,1047] : [330,247,196]).forEach((f, i) => setTimeout(() => beep(f, .3), i * 160));
+  $('end').showModal();
+}
+
+setInterval(() => {
+  if(paused || over || document.hidden || $('rules').open) return;
+  seconds--; draw();
+  if(seconds <= 0) finish(false);
+}, 1000);
+
+const nextPuzzle = () => { index = (index + 1) % PUZZLES.length; start(); };
+$('next').addEventListener('click', nextPuzzle);
+$('again').addEventListener('click', () => $('again').dataset.won ? nextPuzzle() : start());
+$('enter').addEventListener('click', submit);
+$('del').addEventListener('click', () => { typed = typed.slice(0, -1); draw(); });
+$('shuffle').addEventListener('click', () => { outer.sort(() => Math.random() - .5); drawHive(); });
+$('pause').addEventListener('click', () => { paused = !paused; draw(); });
+$('mute').addEventListener('click', () => {
+  muted = !muted; try { localStorage.setItem('nestMuted', muted ? '1' : '0'); } catch(e){}
+  draw();
+});
+$('how').addEventListener('click', () => $('rules').showModal());
+$('hint').addEventListener('click', () => {
+  const rest = puzzle.common.split(' ').filter(w => !found.includes(w));
+  if(!rest.length) return;
+  const w = rest[Math.random() * rest.length | 0];
+  hints--; say('Hint: ' + w.slice(0, 2).toUpperCase() + '… (' + w.length + ' letters)'); draw();
+});
+addEventListener('keydown', e => {
+  if($('rules').open || $('end').open || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if(k === 'enter'){ e.preventDefault(); submit(); }
+  else if(k === 'backspace'){ typed = typed.slice(0, -1); draw(); }
+  else if(k.length === 1 && puzzle.letters.includes(k)) add(k);
+});
+start();
+})();
+</script>
+</body>
+</html>

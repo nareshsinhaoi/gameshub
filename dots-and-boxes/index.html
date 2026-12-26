@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dots and Boxes Game Online: Play Free | GameHub</title>
+<meta name="description" content="Play Dots and Boxes online free against the computer or a friend. 4x4 to 7x7 boards, pencil-style boxes, hints and sound. No download.">
+<meta name="keywords" content="dots and boxes, dots and boxes online, dots and boxes game, free online games, line and box game">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#0b1a3f">
+<link rel="shortcut icon" href="https://gamehub.modulelabs.in/favicon/favicon.ico" type="image/x-icon">
+<link rel="apple-touch-icon" sizes="180x180" href="https://gamehub.modulelabs.in/favicon/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://gamehub.modulelabs.in/favicon/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="https://gamehub.modulelabs.in/favicon/favicon-16x16.png">
+<link rel="manifest" href="https://gamehub.modulelabs.in/favicon/site.webmanifest">
+
+<link rel="canonical" href="https://gamehub.modulelabs.in/dots-and-boxes/index.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GameHub">
+<meta property="og:title" content="Dots and Boxes Game Online: Play Free | GameHub">
+<meta property="og:description" content="Play Dots and Boxes online free against the computer or a friend. 4x4 to 7x7 boards, pencil-style boxes, hints and sound. No download.">
+<meta property="og:url" content="https://gamehub.modulelabs.in/dots-and-boxes/index.html">
+<meta property="og:image" content="https://gamehub.modulelabs.in/og-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dots and Boxes Game Online: Play Free | GameHub">
+<meta name="twitter:description" content="Play Dots and Boxes online free against the computer or a friend. 4x4 to 7x7 boards, pencil-style boxes, hints and sound. No download.">
+<meta name="twitter:image" content="https://gamehub.modulelabs.in/og-cover.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": ["VideoGame", "WebApplication"], "name": "Dots and Boxes", "url": "https://gamehub.modulelabs.in/dots-and-boxes/index.html", "description": "Play Dots and Boxes online free against the computer or a friend. 4x4 to 7x7 boards, pencil-style boxes, hints and sound. No download.", "image": "https://gamehub.modulelabs.in/og-cover.jpg", "genre": "Puzzle", "applicationCategory": "GameApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}, "publisher": {"@type": "Organization", "name": "Module Labs", "url": "https://www.modulelabs.in/"}}</script>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="dots-and-boxes.css">
+</head>
+<body>
+<header>
+  <a href="../index.html">← Games</a>
+  <h1>Dots and Boxes</h1>
+  <img src="https://ik.imagekit.io/isaaopk8o/assets/games/ml-logo.png" alt="Module Labs">
+</header>
+<main>
+  <aside>
+    <h2>Game setup</h2>
+    <label>Board<select id="size"><option value="4">4 × 4</option><option value="5">5 × 5</option><option value="6">6 × 6</option><option value="7">7 × 7</option></select></label>
+    <label>Opponent<select id="mode"><option value="cpu">Computer</option><option value="two">Friend</option></select></label>
+    <label>Your name<input id="n0" maxlength="10" placeholder="You"></label>
+    <label id="friend">Friend’s name<input id="n1" maxlength="10" placeholder="Friend"></label>
+    <button id="restart" class="go">New game</button>
+  </aside>
+  <section class="play">
+    <div class="scores"><span class="score" id="s0"></span><span class="score" id="s1"></span></div>
+    <p id="msg" role="status"></p>
+    <div class="board">
+      <svg id="svg" aria-label="Game board"></svg>
+      <div class="paused" id="paused" hidden>Paused</div>
+    </div>
+  </section>
+  <aside>
+    <h2>Controls</h2>
+    <button id="pause">⏸ Pause</button>
+    <button id="hint">💡 Hint</button>
+    <button id="mute"></button>
+    <button id="how">📖 How to play</button>
+  </aside>
+</main>
+<article>
+  <h2>Play Dots and Boxes online</h2>
+  <p>Dots and Boxes is a classic pencil and paper strategy game. Draw lines between dots, complete boxes and finish with more boxes than your rival. Play against the computer or a friend on mobile or desktop.</p>
+</article>
+<dialog id="end">
+  <div id="confetti"></div>
+  <h2 id="endTitle"></h2>
+  <p id="endText"></p>
+  <form method="dialog"><button id="again" class="go"></button> <button>See board</button></form>
+</dialog>
+<dialog id="rules">
+  <h2>How to play</h2>
+  <ul>
+    <li>Take turns drawing one line between two neighbouring dots.</li>
+    <li>Draw the fourth side of a box to claim it, then play again.</li>
+    <li>When all lines are drawn, the most boxes wins.</li>
+    <li>Avoid drawing a third side, as your rival can take that box.</li>
+    <li>Hint shows a suggested line. On a keyboard, use Tab and Enter.</li>
+  </ul>
+  <form method="dialog"><button>Got it</button></form>
+</dialog>
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const svg = $('svg'), NS = 'http://www.w3.org/2000/svg';
+let n, edges, boxes, turn, score, paused, timer, audio, muted = false;
+try { muted = localStorage.getItem('dotsMuted') === '1'; } catch(e){}
+
+function el(tag, attrs, parent){
+  const e = document.createElementNS(NS, tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  parent.appendChild(e); return e;
+}
+function beep(freq, len){
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if(muted || !Ctx) return;
+  audio = audio || new Ctx(); audio.resume();
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+  o.frequency.value = freq; g.gain.setValueAtTime(.15, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + len);
+}
+const vsCpu = () => $('mode').value === 'cpu';
+const name = p => p === 1 && vsCpu() ? 'Computer' : $('n' + p).value.trim() || ['You','Friend'][p];
+const cpuTurn = () => $('mode').value === 'cpu' && turn === 1;
+const sides = b => b.edges.filter(e => e.owner !== null).length;
+const left = () => edges.filter(e => e.owner === null);
+
+function newGame(){
+  clearTimeout(timer);
+  n = +$('size').value; edges = []; boxes = []; turn = 0; score = [0, 0]; paused = false;
+  svg.textContent = '';
+  svg.setAttribute('viewBox', '-20 -20 ' + (n * 100 + 40) + ' ' + (n * 100 + 40));
+  for(let r = 0; r < n; r++) for(let c = 0; c < n; c++){
+    const g = el('g', {}, svg);
+    const rect = el('rect', {x:c*100+6, y:r*100+6, width:88, height:88, rx:10, fill:'transparent'}, g);
+    const text = el('text', {x:c*100+50, y:r*100+64, 'text-anchor':'middle', 'font-size':62, class:'letter'}, g);
+    let d = '';
+    for(let k = 14, flip = 0; k < 170; k += 11, flip ^= 1){
+      const a = [c*100 + 8 + Math.max(0, k - 84), r*100 + 8 + Math.min(k, 84)];
+      const z = [c*100 + 8 + Math.min(k, 84), r*100 + 8 + Math.max(0, k - 84)];
+      d += (d ? 'L' : 'M') + (flip ? z : a) + 'L' + (flip ? a : z);
+    }
+    const hatch = el('path', {d, class:'hatch', pathLength:1}, g);
+    g.appendChild(text);
+    boxes.push({r, c, rect, text, hatch, edges:[], done:false});
+  }
+  function add(x1, y1, x2, y2, owners){
+    const g = el('g', {class:'edge', tabindex:0, role:'button', 'aria-label':'Draw line'}, svg);
+    el('line', {class:'line', x1, y1, x2, y2}, g);
+    el('line', {class:'hit', x1, y1, x2, y2}, g);
+    const edge = {g, owner:null, boxes:owners.filter(Boolean)};
+    edge.boxes.forEach(b => b.edges.push(edge));
+    g.addEventListener('click', () => { if(!cpuTurn()) play(edge); });
+    g.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); if(!cpuTurn()) play(edge); } });
+    edges.push(edge);
+  }
+  const box = (r, c) => r >= 0 && c >= 0 && r < n && c < n ? boxes[r * n + c] : null;
+  for(let r = 0; r <= n; r++) for(let c = 0; c < n; c++) add(c*100, r*100, c*100+100, r*100, [box(r-1,c), box(r,c)]);
+  for(let r = 0; r < n; r++) for(let c = 0; c <= n; c++) add(c*100, r*100, c*100, r*100+100, [box(r,c-1), box(r,c)]);
+  for(let r = 0; r <= n; r++) for(let c = 0; c <= n; c++) el('circle', {cx:c*100, cy:r*100, r:10, fill:'#08306b'}, svg);
+  refresh();
+}
+
+function refresh(){
+  [0,1].forEach(p => { $('s' + p).textContent = name(p) + ': ' + score[p]; $('s' + p).classList.toggle('on', turn === p); });
+  const over = !left().length;
+  $('msg').textContent = over ? 'Game over' : !$('n' + turn).value.trim() && turn === 0 ? 'Your turn' : name(turn) + '’s turn';
+  $('friend').hidden = vsCpu();
+  $('paused').hidden = !paused;
+  $('pause').textContent = paused ? '▶ Play' : '⏸ Pause';
+  $('pause').disabled = over;
+  $('hint').disabled = over || paused || cpuTurn();
+  $('mute').textContent = muted ? '🔇 Muted' : '🔊 Sound on';
+}
+
+function play(edge){
+  if(paused || edge.owner !== null) return;
+  edges.forEach(e => e.g.classList.remove('hint'));
+  edge.owner = turn; edge.g.classList.add('p' + turn); edge.g.removeAttribute('tabindex');
+  let won = 0;
+  edge.boxes.forEach(b => {
+    if(b.done || sides(b) < 4) return;
+    b.done = true; won++; score[turn]++;
+    b.hatch.classList.add('on', 'c' + turn);
+    b.text.classList.add('c' + turn);
+    b.text.textContent = Array.from(name(turn))[0].toUpperCase();
+  });
+  if(!won) turn = 1 - turn;
+  beep(won ? 880 : 440, won ? .25 : .08);
+  refresh();
+  schedule();
+  if(!left().length) finish();
+}
+
+function finish(){
+  const draw = score[0] === score[1], w = score[0] > score[1] ? 0 : 1, lost = vsCpu() && !draw && w === 1;
+  $('endTitle').textContent = draw ? 'It’s a draw!' : lost ? 'Try again!' : '🏆 Congratulations!';
+  $('endText').textContent = (draw ? 'Neck and neck' : lost ? 'The computer won this round' : (!$('n' + w).value.trim() && w === 0 ? 'You win' : name(w) + ' wins')) + ', ' + score[0] + ' – ' + score[1] + '.';
+  $('again').textContent = lost ? 'Try again' : 'Play again';
+  $('confetti').innerHTML = draw || lost ? '' : Array.from({length:40}, (_, i) =>
+    '<i style="left:' + Math.random()*100 + '%;animation-delay:' + Math.random() + 's;background:hsl(' + i*47 + ',90%,60%)"></i>').join('');
+  (lost ? [330, 247, 196] : [523, 659, 784]).forEach((f, i) => setTimeout(() => beep(f, .3), i * 180));
+  timer = setTimeout(() => $('end').showModal(), 800);
+}
+
+// take a box, else play safely, else give away as few boxes as possible
+function best(){
+  const free = left(), pick = a => a[Math.random() * a.length | 0];
+  const take = free.filter(e => e.boxes.some(b => sides(b) === 3));
+  if(take.length) return pick(take);
+  const safe = free.filter(e => e.boxes.every(b => sides(b) < 2));
+  if(safe.length) return pick(safe);
+  const cost = first => {
+    const used = [first]; first.owner = 9;
+    let count = 0, b;
+    while((b = boxes.find(x => !x.done && !x.counted && sides(x) >= 3))){
+      b.counted = true; count++;
+      const e = b.edges.find(x => x.owner === null);
+      if(e){ e.owner = 9; used.push(e); }
+    }
+    used.forEach(e => { e.owner = null; }); boxes.forEach(x => { x.counted = false; });
+    return count;
+  };
+  return free.map(e => ({e, c:cost(e)})).sort((a, b) => a.c - b.c)[0].e;
+}
+
+function schedule(){
+  clearTimeout(timer);
+  if(!paused && cpuTurn() && left().length) timer = setTimeout(() => play(best()), 600);
+}
+
+$('restart').addEventListener('click', newGame);
+$('again').addEventListener('click', newGame);
+['n0','n1'].forEach(id => $(id).addEventListener('input', refresh));
+$('size').addEventListener('change', newGame);
+$('mode').addEventListener('change', newGame);
+$('pause').addEventListener('click', () => { paused = !paused; refresh(); schedule(); });
+$('hint').addEventListener('click', () => best().g.classList.add('hint'));
+$('mute').addEventListener('click', () => {
+  muted = !muted; try { localStorage.setItem('dotsMuted', muted ? '1' : '0'); } catch(e){}
+  refresh();
+});
+$('how').addEventListener('click', () => {
+  if(left().length){ paused = true; clearTimeout(timer); refresh(); }
+  $('rules').showModal();
+});
+newGame();
+})();
+</script>
+</body>
+</html>
