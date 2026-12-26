@@ -1,0 +1,21 @@
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:system-ui,"Segoe UI",Arial,sans-serif;background:#cfe8ff;color:#08306b;touch-action:none;user-select:none}
+canvas{display:block}
+.hud{position:fixed;top:10px;left:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill,button,a{background:#fff;border:2px solid #1565c0;border-radius:999px;padding:7px 13px;font-weight:800;font-size:14px;color:#08306b;text-decoration:none;font-family:inherit}
+button{cursor:pointer}
+.panel{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px;background:rgba(8,48,107,.55);color:#fff}
+.panel h1{font-size:clamp(34px,9vw,72px);font-style:italic;font-weight:900}
+.panel button{background:#1565c0;color:#fff;border-color:#fff;font-size:18px;padding:12px 34px}
+.hide{display:none}
+.pad{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:12px;right:12px;display:flex;justify-content:space-between}
+.pad button{width:72px;height:72px;font-size:24px;padding:0;opacity:.85;touch-action:none}
+@media(hover:hover) and (pointer:fine){.pad{display:none}}
+
+.hud{right:140px}
+.logo{position:fixed;top:10px;right:10px;width:120px;height:48px;display:grid;place-items:center;background:#fff;border:2px solid #1565c0;border-radius:10px;padding:4px;font-weight:800}
+.logo img{max-width:100%;max-height:36px}
+.help{z-index:5}
+.help .box{background:#fff;color:#08306b;border-radius:16px;padding:22px;max-width:420px;max-height:85vh;overflow:auto;text-align:left}
+.help ul{margin:12px 0 16px 18px;line-height:1.7}
+@media(max-width:600px){.hud{right:100px}.logo{width:84px}.pill,.hud button,.hud a{font-size:12px;padding:5px 9px}}
