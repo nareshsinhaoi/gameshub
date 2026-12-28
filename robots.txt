@@ -8,6 +8,7 @@ Allow: /
 Disallow: /admin/
 Disallow: /private/
 Disallow: /cgi-bin/
+Disallow: /games/
 
 # Sitemap
 Sitemap: https://gamehub.modulelabs.in/sitemap.xml

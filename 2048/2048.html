@@ -1,4 +1,76 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2048 – Play Games</title><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="2048.css"></head><body><header class="bar"><a href="../index.html">← Games</a><h1>2048</h1><button class="btn alt sm" id="new">New</button></header><main><div class="stats"><div class="stat"><small>SCORE</small><b id="sc">0</b></div><div class="stat"><small>BEST</small><b id="bs">0</b></div></div><div id="board"></div><p class="hint">Swipe or use arrow keys / WASD. Merge equal tiles to reach 2048!</p></main><div class="modal" id="modal"><div><h2 id="mt"></h2><p id="mp"></p><button class="btn" id="mb">Play again</button></div></div><script>
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<!-- Favicon -->
+<link rel="shortcut icon" href="https://gamehub.modulelabs.in/favicon/favicon.ico" type="image/x-icon">
+<link rel="apple-touch-icon" sizes="180x180" href="https://gamehub.modulelabs.in/favicon/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://gamehub.modulelabs.in/favicon/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="https://gamehub.modulelabs.in/favicon/favicon-16x16.png">
+<link rel="manifest" href="https://gamehub.modulelabs.in/favicon/site.webmanifest">
+
+<!-- Microsoft Clarity -->
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zzp9l2dfpg");
+</script>
+
+<!-- Primary Meta Tags -->
+<title>2048 — Play Free Online 2048 Puzzle Game | GameHub</title>
+<meta name="title" content="2048 — Play Free Online 2048 Puzzle Game | GameHub">
+<meta name="description" content="Play 2048 free online. Slide tiles, merge matching numbers, and reach the 2048 tile in this addictive puzzle game. Instant play, no download or signup required — works on mobile and desktop.">
+<meta name="keywords" content="2048, 2048 game, free 2048, online 2048, play 2048 online, 2048 puzzle, number puzzle game, sliding tile game">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="googlebot" content="index, follow">
+<meta name="author" content="GameHub">
+<meta name="language" content="English">
+<meta name="rating" content="general">
+<meta name="theme-color" content="#0a0000">
+
+<!-- Canonical & Alternates -->
+<link rel="canonical" href="https://gamehub.modulelabs.in/2048/2048.html">
+<link rel="alternate" hreflang="en" href="https://gamehub.modulelabs.in/2048/2048.html">
+<link rel="alternate" hreflang="x-default" href="https://gamehub.modulelabs.in/2048/2048.html">
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gamehub.modulelabs.in/2048/2048.html">
+<meta property="og:title" content="2048 — Play Free Online 2048 Puzzle Game | GameHub">
+<meta property="og:description" content="Play 2048 free online. Slide tiles, merge matching numbers, and reach the 2048 tile in this addictive puzzle game. Instant play, no download or signup required.">
+<meta property="og:image" content="https://gamehub.modulelabs.in/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="2048 puzzle game preview">
+<meta property="og:site_name" content="GameHub">
+<meta property="og:locale" content="en_US">
+<meta property="fb:pages" content="61597667744341">
+<meta property="fb:app_id" content="1144327178228824">
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:url" content="https://gamehub.modulelabs.in/2048/2048.html">
+<meta name="twitter:title" content="2048 — Play Free Online 2048 Puzzle Game | GameHub">
+<meta name="twitter:description" content="Play 2048 free online. Slide tiles, merge matching numbers, and reach the 2048 tile in this addictive puzzle game. Instant play, no download or signup required.">
+<meta name="twitter:image" content="https://gamehub.modulelabs.in/og-cover.jpg">
+<meta name="twitter:image:alt" content="2048 puzzle game preview">
+<meta name="twitter:site" content="@gamehub">
+<meta name="twitter:creator" content="@gamehub">
+
+<!-- Performance / Resource Hints -->
+<link rel="preconnect" href="https://gamehub.modulelabs.in">
+<link rel="dns-prefetch" href="https://gamehub.modulelabs.in">
+
+<!-- Structured Data (JSON-LD) -->
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": ["VideoGame", "WebApplication"], "name": "2048", "url": "https://gamehub.modulelabs.in/2048/2048.html", "description": "Play 2048 free online. Slide tiles, merge matching numbers, and reach the 2048 tile in this addictive puzzle game. Instant play, no download or signup required.", "image": "https://gamehub.modulelabs.in/og-cover.jpg", "genre": "Puzzle", "applicationCategory": "GameApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}, "publisher": {"@type": "Organization", "name": "Module Labs", "url": "https://www.modulelabs.in/"}}</script>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="2048.css">
+</head>
+
+<body><header class="bar"><a href="../index.html">← Games</a><h1>2048</h1><button class="btn alt sm" id="new">New</button></header><main><div class="stats"><div class="stat"><small>SCORE</small><b id="sc">0</b></div><div class="stat"><small>BEST</small><b id="bs">0</b></div></div><div id="board"></div><p class="hint">Swipe or use arrow keys / WASD. Merge equal tiles to reach 2048!</p></main><div class="modal" id="modal"><div><h2 id="mt"></h2><p id="mp"></p><button class="btn" id="mb">Play again</button></div></div><script>
 const $=i=>document.getElementById(i);
 function modal(t,p,l,cb){$('mt').textContent=t;$('mp').textContent=p;$('mb').textContent=l;$('modal').classList.add('show');$('mb').onclick=()=>{$('modal').classList.remove('show');cb()}}
 let g,score,nw=-1,won,best=+localStorage.g2048||0;const B=$('board');

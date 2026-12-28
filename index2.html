@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GameHub — Free Online Games · Light & Dark</title>
+  <meta name="description" content="Play free browser games instantly. Modern light & dark theme, no downloads, no signup.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#0a0000" id="metaThemeColor">
+  <link rel="canonical" href="https://gamehub.modulelabs.in/">
+  <link rel="shortcut icon" href="https://gamehub.modulelabs.in/favicon/favicon.ico" type="image/x-icon">
+  <link rel="apple-touch-icon" sizes="180x180" href="https://gamehub.modulelabs.in/favicon/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="https://gamehub.modulelabs.in/favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="https://gamehub.modulelabs.in/favicon/favicon-16x16.png">
+  <link rel="manifest" href="https://gamehub.modulelabs.in/favicon/site.webmanifest">
+
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4G7JPGMPJH"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-4G7JPGMPJH', { send_page_view: true, anonymize_ip: true, allow_google_signals: false });
+  </script>
+
+  <!-- Microsoft Clarity -->
+  <script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zzp9l2dfpg");
+  </script>
+
+  <style>
+    /* ---------- THEME TOKENS ---------- */
+    :root{
+      --r:16px; --max:1180px;
+      --transition: .25s ease;
+    }
+    /* Dark (default) */
+    [data-theme="dark"]{
+      --bg: #0b0b0f;
+      --bg-elevated: #12121a;
+      --bg-card: #16161f;
+      --bg-card-hover: #1c1c28;
+      --border: rgba(255,255,255,.08);
+      --border-strong: rgba(255,255,255,.15);
+      --text: #f0f0f5;
+      --text-muted: #8b8b9e;
+      --text-dim: #5c5c70;
+      --accent: #ff5c3a;
+      --accent-hover: #ff755a;
+      --accent-soft: rgba(255,92,58,.12);
+      --yellow: #ffc247;
+      --green: #3ddc84;
+      --shadow: 0 8px 32px rgba(0,0,0,.55);
+      --shadow-card: 0 2px 12px rgba(0,0,0,.4);
+      --overlay: rgba(0,0,0,.65);
+      --input-bg: #1a1a24;
+    }
+    /* Light */
+    [data-theme="light"]{
+      --bg: #f5f5f8;
+      --bg-elevated: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8f8fc;
+      --border: rgba(0,0,0,.08);
+      --border-strong: rgba(0,0,0,.15);
+      --text: #1a1a2e;
+      --text-muted: #6b6b80;
+      --text-dim: #9a9ab0;
+      --accent: #e8452a;
+      --accent-hover: #d13a22;
+      --accent-soft: rgba(232,69,42,.10);
+      --yellow: #e6a800;
+      --green: #1db954;
+      --shadow: 0 8px 32px rgba(0,0,0,.10);
+      --shadow-card: 0 2px 12px rgba(0,0,0,.07);
+      --overlay: rgba(0,0,0,.4);
+      --input-bg: #f0f0f5;
+    }
+
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;min-height:100vh;
+      background:var(--bg);
+      color:var(--text);
+      font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+      line-height:1.55;
+      transition:background var(--transition),color var(--transition);
+      overflow-x:hidden;
+    }
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+    button{font-family:inherit;cursor:pointer}
+    input,select,textarea{font-family:inherit}
+
+    /* ---------- SKIP LINK ---------- */
+    .skip-link{
+      position:absolute;left:-9999px;top:0;
+      background:var(--accent);color:#fff;
+      padding:10px 20px;border-radius:0 0 8px 0;
+      font-weight:700;z-index:9999;
+    }
+    .skip-link:focus{left:0}
+
+    /* ---------- HEADER / NAV ---------- */
+    .site-header{
+      position:sticky;top:0;z-index:100;
+      background:var(--bg-elevated);
+      border-bottom:1px solid var(--border);
+      transition:background var(--transition),border-color var(--transition);
+    }
+    .header-inner{
+      max-width:var(--max);margin:0 auto;
+      padding:0 20px;
+      display:flex;align-items:center;justify-content:space-between;
+      height:62px;gap:16px;
+    }
+    .brand{
+      display:flex;align-items:center;gap:10px;
+      font-weight:900;font-size:18px;letter-spacing:-.3px;
+      flex-shrink:0;
+    }
+    .brand-icon{
+      width:36px;height:36px;border-radius:10px;
+      background:linear-gradient(135deg,var(--accent),var(--yellow));
+      display:grid;place-items:center;
+      font-size:20px;
+      box-shadow:0 2px 10px rgba(255,92,58,.35);
+    }
+    .brand span{color:var(--accent)}
+    .nav-links{
+      display:flex;align-items:center;gap:6px;
+      list-style:none;margin:0;padding:0;
+    }
+    .nav-links a{
+      padding:8px 14px;border-radius:10px;
+      font-size:14px;font-weight:600;
+      color:var(--text-muted);
+      transition:background var(--transition),color var(--transition);
+    }
+    .nav-links a:hover,.nav-links a.active{
+      background:var(--accent-soft);color:var(--accent);
+    }
+    .header-actions{
+      display:flex;align-items:center;gap:8px;
+    }
+    .theme-toggle{
+      width:38px;height:38px;border-radius:10px;
+      border:1px solid var(--border);
+      background:var(--bg-card);
+      color:var(--text);
+      display:grid;place-items:center;
+      font-size:18px;
+      transition:background var(--transition),border-color var(--transition),transform .15s;
+    }
+    .theme-toggle:hover{
+      background:var(--bg-card-hover);
+      border-color:var(--border-strong);
+      transform:scale(1.05);
+    }
+    .mobile-menu-btn{
+      display:none;
+      width:38px;height:38px;border-radius:10px;
+      border:1px solid var(--border);
+      background:var(--bg-card);
+      color:var(--text);
+      font-size:18px;
+      place-items:center;
+    }
+
+    /* ---------- HERO ---------- */
+    .hero{
+      position:relative;overflow:hidden;
+      padding:clamp(40px,7vw,72px) 20px clamp(32px,5vw,48px);
+      text-align:center;
+      border-bottom:1px solid var(--border);
+    }
+    .hero::before{
+      content:"";position:absolute;inset:0;
+      background:
+        radial-gradient(600px 350px at 20% 0%, var(--accent-soft), transparent 70%),
+        radial-gradient(500px 300px at 80% 10%, rgba(255,194,71,.08), transparent 70%);
+      pointer-events:none;
+    }
+    .hero-inner{position:relative;z-index:1;max-width:700px;margin:0 auto}
+    .hero-badge{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:6px 16px;border-radius:999px;
+      background:var(--accent-soft);
+      border:1px solid var(--border);
+      color:var(--accent);
+      font-size:12px;font-weight:800;
+      letter-spacing:1px;text-transform:uppercase;
+      margin-bottom:18px;
+    }
+    .hero-badge .dot{
+      width:7px;height:7px;border-radius:50%;
+      background:var(--green);
+      animation:pulse 1.8s infinite;
+    }
+    @keyframes pulse{50%{opacity:.4;transform:scale(.75)}}
+    .hero h1{
+      margin:0;
+      font-size:clamp(28px,6vw,48px);
+      font-weight:900;letter-spacing:-1.2px;
+      line-height:1.1;
+    }
+    .hero h1 em{
+      font-style:normal;
+      background:linear-gradient(90deg,var(--accent),var(--yellow));
+      -webkit-background-clip:text;background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+    .hero p{
+      margin:14px auto 0;max-width:540px;
+      color:var(--text-muted);font-size:clamp(14px,2.5vw,17px);
+    }
+    .hero-actions{
+      display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
+      margin-top:24px;
+    }
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:8px;
+      padding:12px 26px;border-radius:999px;
+      font-weight:800;font-size:14px;letter-spacing:.5px;
+      border:none;
+      transition:transform .15s,box-shadow .15s,background var(--transition);
+    }
+    .btn:active{transform:scale(.97)}
+    .btn-primary{
+      background:linear-gradient(135deg,var(--accent),var(--yellow));
+      color:#fff;
+      box-shadow:0 4px 20px rgba(255,92,58,.4);
+    }
+    .btn-primary:hover{
+      box-shadow:0 6px 28px rgba(255,92,58,.55);
+      transform:translateY(-1px);
+    }
+    .btn-ghost{
+      background:var(--bg-card);
+      color:var(--text);
+      border:1px solid var(--border-strong);
+    }
+    .btn-ghost:hover{
+      background:var(--bg-card-hover);
+      border-color:var(--accent);
+      color:var(--accent);
+    }
+
+    /* ---------- STATS BAR ---------- */
+    .stats-bar{
+      display:flex;flex-wrap:wrap;gap:12px;justify-content:center;
+      margin-top:28px;
+    }
+    .stat-pill{
+      display:flex;align-items:center;gap:8px;
+      padding:8px 18px;border-radius:12px;
+      background:var(--bg-card);
+      border:1px solid var(--border);
+      font-size:13px;font-weight:700;
+      color:var(--text);
+      box-shadow:var(--shadow-card);
+      transition:background var(--transition),border-color var(--transition);
+    }
+    .stat-pill b{color:var(--accent)}
+    .stat-pill .icon{font-size:16px}
+
+    /* ---------- MAIN ---------- */
+    main{max-width:var(--max);margin:0 auto;padding:0 20px 64px;position:relative;z-index:1}
+
+    /* ---------- SEARCH ---------- */
+    .search-section{
+      display:flex;flex-direction:column;align-items:center;
+      padding:28px 0 10px;
+    }
+    .search-box{
+      position:relative;width:100%;max-width:480px;
+    }
+    .search-box input{
+      width:100%;padding:14px 18px 14px 46px;
+      border-radius:999px;
+      border:1.5px solid var(--border);
+      background:var(--input-bg);
+      color:var(--text);
+      font-size:15px;
+      outline:none;
+      transition:border-color var(--transition),box-shadow var(--transition),background var(--transition);
+    }
+    .search-box input::placeholder{color:var(--text-dim)}
+    .search-box input:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 4px var(--accent-soft);
+    }
+    .search-box .search-icon{
+      position:absolute;left:16px;top:50%;transform:translateY(-50%);
+      color:var(--text-muted);font-size:18px;pointer-events:none;
+    }
+
+    /* ---------- SECTION HEADER ---------- */
+    .section-header{
+      display:flex;align-items:center;gap:12px;
+      margin:28px 0 16px;
+    }
+    .section-header h2{
+      margin:0;font-size:14px;font-weight:800;
+      letter-spacing:1.5px;text-transform:uppercase;
+      color:var(--text-muted);white-space:nowrap;
+    }
+    .section-header::after{
+      content:"";flex:1;height:1px;
+      background:linear-gradient(90deg,var(--accent),transparent);
+      opacity:.4;
+    }
+
+    /* ---------- GAME GRID ---------- */
+    .game-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+      gap:14px;
+    }
+    .game-card{
+      position:relative;
+      background:var(--bg-card);
+      border:1px solid var(--border);
+      border-radius:var(--r);
+      padding:20px 12px 14px;
+      text-align:center;
+      display:flex;flex-direction:column;align-items:center;gap:6px;
+      transition:transform .2s cubic-bezier(.2,.7,.3,1),box-shadow .2s,border-color var(--transition),background var(--transition);
+      box-shadow:var(--shadow-card);
+      overflow:hidden;
+    }
+    .game-card:hover{
+      transform:translateY(-4px);
+      border-color:var(--accent);
+      box-shadow:0 12px 32px rgba(0,0,0,.25),0 0 0 1px var(--accent);
+      background:var(--bg-card-hover);
+    }
+    .game-card .icon{
+      width:58px;height:58px;border-radius:14px;
+      display:grid;place-items:center;
+      font-size:28px;
+      background:var(--accent-soft);
+      transition:transform .2s,background var(--transition);
+    }
+    .game-card:hover .icon{
+      transform:scale(1.08) rotate(-3deg);
+      background:var(--accent);
+    }
+    .game-card b{
+      font-size:14px;font-weight:800;
+      line-height:1.25;
+    }
+    .game-card small{
+      color:var(--text-muted);font-size:12px;
+      line-height:1.35;min-height:30px;
+      display:flex;align-items:center;
+    }
+    .game-card .play-tag{
+      margin-top:4px;
+      padding:5px 16px;border-radius:999px;
+      background:var(--accent);
+      color:#fff;
+      font-size:11px;font-weight:900;
+      letter-spacing:.8px;text-transform:uppercase;
+      transition:background var(--transition),transform .15s;
+    }
+    .game-card:hover .play-tag{
+      background:var(--accent-hover);
+      transform:scale(1.05);
+    }
+
+    /* ---------- EMPTY STATE ---------- */
+    .empty-state{
+      display:none;
+      text-align:center;
+      padding:48px 24px;
+      color:var(--text-muted);
+      font-size:15px;
+    }
+    .empty-state.show{display:block}
+    .empty-state::before{
+      content:"🎮";display:block;
+      font-size:48px;margin-bottom:12px;
+      opacity:.6;
+    }
+
+    /* ---------- ABOUT DISCLAIMER ---------- */
+    .about-note{
+      margin-top:36px;padding:18px 22px;
+      background:var(--bg-card);
+      border:1px solid var(--border);
+      border-radius:var(--r);
+      font-size:13.5px;color:var(--text-muted);
+      line-height:1.65;
+    }
+    .about-note strong{color:var(--text)}
+    .about-note a{color:var(--accent);font-weight:700}
+    .about-note a:hover{text-decoration:underline}
+
+    /* ---------- FOOTER ---------- */
+    .site-footer{
+      background:var(--bg-elevated);
+      border-top:1px solid var(--border);
+      padding:32px 20px 20px;
+      transition:background var(--transition),border-color var(--transition);
+    }
+    .footer-inner{
+      max-width:var(--max);margin:0 auto;
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+      gap:24px;
+    }
+    .footer-col h3{
+      font-size:12px;font-weight:800;
+      letter-spacing:1.2px;text-transform:uppercase;
+      color:var(--text-dim);
+      margin:0 0 10px;
+    }
+    .footer-col ul{
+      list-style:none;margin:0;padding:0;
+    }
+    .footer-col li{margin-bottom:4px}
+    .footer-col a,.footer-col p{
+      color:var(--text-muted);font-size:13.5px;
+      line-height:1.6;
+      transition:color var(--transition);
+    }
+    .footer-col a:hover{color:var(--accent)}
+    .footer-bottom{
+      max-width:var(--max);margin:24px auto 0;
+      padding-top:14px;
+      border-top:1px solid var(--border);
+      display:flex;flex-wrap:wrap;gap:10px;
+      justify-content:space-between;align-items:center;
+      font-size:12.5px;color:var(--text-dim);
+    }
+    .footer-bottom a{color:var(--text-muted)}
+    .footer-bottom a:hover{color:var(--accent)}
+
+    /* ---------- RESPONSIVE ---------- */
+    @media(max-width:768px){
+      .nav-links{
+        position:fixed;top:62px;left:0;right:0;
+        background:var(--bg-elevated);
+        border-bottom:1px solid var(--border);
+        flex-direction:column;
+        padding:12px 20px;gap:2px;
+        transform:translateY(-120%);
+        opacity:0;pointer-events:none;
+        transition:transform .25s,opacity .25s;
+        z-index:99;
+      }
+      .nav-links.open{
+        transform:translateY(0);opacity:1;pointer-events:auto;
+      }
+      .nav-links a{
+        display:block;padding:10px 14px;width:100%;
+      }
+      .mobile-menu-btn{display:grid}
+      .game-grid{
+        grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+        gap:10px;
+      }
+      .game-card{padding:16px 8px 12px;border-radius:14px}
+      .game-card .icon{width:48px;height:48px;font-size:24px;border-radius:12px}
+      .game-card b{font-size:13px}
+      .game-card small{font-size:11px;min-height:26px}
+      .game-card .play-tag{padding:4px 12px;font-size:10px}
+    }
+    @media(max-width:400px){
+      .game-grid{grid-template-columns:1fr}
+      .game-card{
+        flex-direction:row;text-align:left;
+        gap:12px;padding:12px;
+      }
+      .game-card .icon{flex-shrink:0;width:44px;height:44px;font-size:22px}
+      .game-card small{min-height:0}
+      .game-card .play-tag{margin-left:auto;margin-top:0}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *{transition:none!important;animation:none!important}
+      html{scroll-behavior:auto}
+    }
+
+    /* ---------- SCROLLBAR ---------- */
+    ::-webkit-scrollbar{width:8px;height:8px}
+    ::-webkit-scrollbar-track{background:var(--bg)}
+    ::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:4px}
+    ::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+  </style>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- ======== HEADER ======== -->
+<header class="site-header">
+  <div class="header-inner">
+    <a href="/" class="brand">
+      <span class="brand-icon">G</span>
+      <span>Game<span>Hub</span></span>
+    </a>
+
+    <nav>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/" class="active">Home</a></li>
+        <li><a href="#games">Games</a></li>
+        <li><a href="feedback.html">Feedback</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="about.html">About</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" title="Toggle light/dark theme">🌙</button>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu" aria-expanded="false">☰</button>
+    </div>
+  </div>
+</header>
+
+<!-- ======== HERO ======== -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      Free · No downloads · Instant play
+    </div>
+    <h1>Free online games,<br><em>right in your browser</em></h1>
+    <p>Hand-picked card, board, puzzle and action games that run smoothly on desktop, tablet and phone. No sign-up, no install.</p>
+    <div class="hero-actions">
+      <a href="#games" class="btn btn-primary">🎮 Browse Games</a>
+      <a href="feedback.html" class="btn btn-ghost">💬 Share Feedback</a>
+    </div>
+    <div class="stats-bar">
+      <span class="stat-pill"><span class="icon">🎯</span> <b>36+</b> Games</span>
+      <span class="stat-pill"><span class="icon">📱</span> <b>Mobile</b> Ready</span>
+      <span class="stat-pill"><span class="icon">⚡</span> <b>Instant</b> Play</span>
+      <span class="stat-pill"><span class="icon">🆓</span> <b>100%</b> Free</span>
+    </div>
+  </div>
+</section>
+
+<!-- ======== MAIN ======== -->
+<main id="main">
+
+  <!-- Search -->
+  <div class="search-section">
+    <div class="search-box">
+      <span class="search-icon">⌕</span>
+      <input id="searchInput" type="search" placeholder="Search games..." aria-label="Search games">
+    </div>
+  </div>
+
+  <!-- Games -->
+  <div class="section-header" id="games">
+    <h2>All Games</h2>
+  </div>
+
+  <div class="game-grid" id="gameGrid">
+    <a class="game-card" href="anarkali-kisko-mili/anarkali-kisko-mili-game-v2.html">
+      <div class="icon">💃</div><b>Anarkali Kisko Mili</b><small>Fun Bollywood game</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="block-puzzle/block-puzzle-blast-premium.html">
+      <div class="icon">🧩</div><b>Block Puzzle</b><small>Fit blocks, clear lines</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="daily-gk-quiz/Daily-GK-Quiz.html">
+      <div class="icon">🧠</div><b>Daily GK Quiz</b><small>Test your knowledge</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="guess-the-picture/Guess-the-Picture.html">
+      <div class="icon">🖼️</div><b>Guess the Picture</b><small>Can you name it?</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="hill-climb/hill-climb-ds-premimum-v3.html">
+      <div class="icon">🏍️</div><b>Hill Climb</b><small>Race uphill, collect gems</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="speed/SPEED.html">
+      <div class="icon">⚡</div><b>Speed</b><small>React fast, score high</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="sudoku/sudoku-ds-premimum-v2.html">
+      <div class="icon">🔢</div><b>Sudoku</b><small>Classic number puzzle</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="2048/2048.html">
+      <div class="icon">🔢</div><b>2048</b><small>Merge tiles to 2048</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="tic-tac-toe/tic-tac-toe-ds-premimum-v1.html">
+      <div class="icon">⭕</div><b>Tic-Tac-Toe</b><small>X vs O, three in a row</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="typing-speed/Typing-Speed.html">
+      <div class="icon">⌨️</div><b>Typing Speed</b><small>Check your WPM</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="word-search/Word-Search.html">
+      <div class="icon">🔍</div><b>Word Search</b><small>Find hidden words</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="wordle/Wordle-ds-premimum-v4.html">
+      <div class="icon">🟩</div><b>Wordle</b><small>Guess in 6 tries</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="snake/snake.html">
+      <div class="icon">🐍</div><b>Snake</b><small>Eat, grow, survive</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="minesweeper/minesweeper.html">
+      <div class="icon">💣</div><b>Minesweeper</b><small>Clear the field</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="memory/memory.html">
+      <div class="icon">🃏</div><b>Memory Match</b><small>Find all pairs</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="connect4/connect4.html">
+      <div class="icon">🔴</div><b>Connect 4</b><small>Beat the computer</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="hangman/hangman.html">
+      <div class="icon">🔤</div><b>Hangman</b><small>Guess the word</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="runner/runner.html">
+      <div class="icon">🏃</div><b>Endless Runner</b><small>Jump & slide</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="flappy/flappy.html">
+      <div class="icon">🐦</div><b>Flappy Bird</b><small>Tap to fly</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="brickbreaker/brickbreaker.html">
+      <div class="icon">🧱</div><b>Brick Breaker</b><small>Paddle, ball, power-ups</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="spaceshooter/spaceshooter.html">
+      <div class="icon">🚀</div><b>Space Shooter</b><small>Blast invaders</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="tetris/tetris.html">
+      <div class="icon">🟦</div><b>Tetris</b><small>Stack & clear lines</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="cricket/cricket.html">
+      <div class="icon">🏏</div><b>Cricket</b><small>Time your shot</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="card-game/blackjack-21.html">
+      <div class="icon">🃏</div><b>Blackjack 21</b><small>Hit or stand</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="card-game/solitaire.html">
+      <div class="icon">🃏</div><b>Solitaire</b><small>Classic Klondike</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="card-game/snap.html">
+      <div class="icon">⚡</div><b>Snap!</b><small>Fast reactions</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="card-game/gofish.html">
+      <div class="icon">🐟</div><b>Go Fish</b><small>Ask & collect</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="card-game/war.html">
+      <div class="icon">⚔️</div><b>War</b><small>Flip & battle</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="road-thunder/index.html">
+      <div class="icon">🏎️</div><b>Road Thunder</b><small>3D car racing</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="dots-and-boxes/index.html">
+      <div class="icon">🔲</div><b>Dots and Boxes</b><small>Claim most boxes</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="word-nest/index.html">
+      <div class="icon">🪺</div><b>Word Nest</b><small>Build words, fill nest</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="memory/memory-flip.html">
+      <div class="icon">🧠</div><b>Memory Flip</b><small>Match all pairs</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="puzzle-games/pipes.html">
+      <div class="icon">🚰</div><b>Pipes</b><small>Connect water flow</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="car-parking-challenge/index.html">
+      <div class="icon">🅿️</div><b>Car Parking</b><small>Park without a scratch</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="war-machines/index.html">
+      <div class="icon">🛡️</div><b>War Machines</b><small>Tank battle combat</small><span class="play-tag">Play</span>
+    </a>
+    <a class="game-card" href="javascript:;">
+      <div class="icon">🕹️</div><b>More Games</b><small>Browse full collection</small><span class="play-tag">Open</span>
+    </a>
+  </div>
+
+  <div class="empty-state" id="emptyState">No games found. Try another name.</div>
+
+  <div class="about-note">
+    <strong>About GameHub:</strong> GameHub (gamehub.modulelabs.in) is a free browser games portal published by <a href="https://www.modulelabs.in/">Module Labs</a>. It is not affiliated with, endorsed by, or connected to any emulation app or desktop software of the same name. All games run directly in your browser — no download, no signup, no APK.
+  </div>
+
+</main>
+
+<!-- ======== FOOTER ======== -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-col">
+      <h3>🎮 GameHub</h3>
+      <p>Free browser games for all ages. No downloads, no signups.</p>
+    </div>
+    <div class="footer-col">
+      <h3>Popular</h3>
+      <ul>
+        <li><a href="wordle/Wordle-ds-premimum-v4.html">Wordle</a></li>
+        <li><a href="sudoku/sudoku-ds-premimum-v2.html">Sudoku</a></li>
+        <li><a href="snake/snake.html">Snake</a></li>
+        <li><a href="tetris/tetris.html">Tetris</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h3>Links</h3>
+      <ul>
+        <li><a href="#games">All Games</a></li>
+        <li><a href="#searchInput">Search</a></li>
+        <li><a href="cricket/cricket.html">Cricket</a></li>
+        <li><a href="daily-gk-quiz/Daily-GK-Quiz.html">GK Quiz</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h3>Support</h3>
+      <ul>
+        <li><a href="feedback.html">💬 Share Feedback</a></li>
+        <li><a href="contact.html">✉️ Contact Us</a></li>
+        <li><a href="mailto:info@modulelabs.in">📧 Email</a></li>
+        <li><a href="privacy-policy.html">🔒 Privacy Policy</a></li>
+        <li><a href="terms-of-service.html">📄 Terms of Service</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© <span id="year"></span> GameHub · Play free games online</span>
+    <span>
+      <a href="feedback.html">Feedback</a> ·
+      <a href="contact.html">Contact</a> ·
+      <a href="privacy-policy.html">Privacy</a> ·
+      <a href="terms-of-service.html">Terms</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+  /* ---------- YEAR ---------- */
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  /* ---------- THEME TOGGLE ---------- */
+  const root = document.documentElement;
+  const themeToggle = document.getElementById('themeToggle');
+  const metaTheme = document.getElementById('metaThemeColor');
+
+  function setTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    localStorage.setItem('gh-theme', theme);
+    themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
+    metaTheme.setAttribute('content', theme === 'dark' ? '#0b0b0f' : '#f5f5f8');
+  }
+
+  // Load saved theme or prefer system
+  const saved = localStorage.getItem('gh-theme');
+  if (saved) {
+    setTheme(saved);
+  } else {
+    const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+    setTheme(prefersLight ? 'light' : 'dark');
+  }
+
+  themeToggle.addEventListener('click', () => {
+    const current = root.getAttribute('data-theme');
+    setTheme(current === 'dark' ? 'light' : 'dark');
+  });
+
+  /* ---------- MOBILE MENU ---------- */
+  const menuBtn = document.getElementById('mobileMenuBtn');
+  const navLinks = document.getElementById('navLinks');
+
+  menuBtn.addEventListener('click', () => {
+    const isOpen = navLinks.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', isOpen);
+    menuBtn.textContent = isOpen ? '✕' : '☰';
+  });
+
+  // Close menu on link click
+  navLinks.addEventListener('click', (e) => {
+    if (e.target.tagName === 'A') {
+      navLinks.classList.remove('open');
+      menuBtn.textContent = '☰';
+      menuBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  /* ---------- SEARCH / FILTER ---------- */
+  const searchInput = document.getElementById('searchInput');
+  const cards = [...document.querySelectorAll('.game-card')];
+  const emptyState = document.getElementById('emptyState');
+
+  let debounce;
+  searchInput.addEventListener('input', () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(() => {
+      const query = searchInput.value.trim().toLowerCase();
+      let visible = 0;
+      cards.forEach(card => {
+        const match = card.textContent.toLowerCase().includes(query);
+        card.style.display = match ? '' : 'none';
+        if (match) visible++;
+      });
+      emptyState.classList.toggle('show', visible === 0);
+    }, 80);
+  });
+
+  /* ---------- KEYBOARD SHORTCUT ---------- */
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && document.activeElement !== searchInput && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+      e.preventDefault();
+      searchInput.focus();
+    }
+  });
+</script>
+</body>
+</html>
