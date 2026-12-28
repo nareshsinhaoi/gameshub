@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<!-- Favicon -->
+<link rel="shortcut icon" href="https://gamehub.modulelabs.in/favicon/favicon.ico" type="image/x-icon">
+<link rel="apple-touch-icon" sizes="180x180" href="https://gamehub.modulelabs.in/favicon/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://gamehub.modulelabs.in/favicon/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="https://gamehub.modulelabs.in/favicon/favicon-16x16.png">
+<link rel="manifest" href="https://gamehub.modulelabs.in/favicon/site.webmanifest">
+
+<!-- Microsoft Clarity -->
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zzp9l2dfpg");
+</script>
+
+<!-- Primary Meta Tags -->
+<title>Pipes: Free Online Pipe Puzzle Game | GameHub</title>
+<meta name="title" content="Pipes: Free Online Pipe Puzzle Game | GameHub">
+<meta name="description" content="Play Pipes, a free online puzzle. Rotate the pipes to carry water to the exit across 10 levels, with hints, music and sound. No download.">
+<meta name="keywords" content="pipes game, pipe puzzle, water flow puzzle, puzzle games online, free games">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="googlebot" content="index, follow">
+<meta name="author" content="GameHub">
+<meta name="language" content="English">
+<meta name="rating" content="general">
+<meta name="theme-color" content="#1d4ed8">
+
+<!-- Canonical & Alternates -->
+<link rel="canonical" href="https://gamehub.modulelabs.in/pipes/pipes.html">
+<link rel="alternate" hreflang="en" href="https://gamehub.modulelabs.in/pipes/pipes.html">
+<link rel="alternate" hreflang="x-default" href="https://gamehub.modulelabs.in/pipes/pipes.html">
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gamehub.modulelabs.in/pipes/pipes.html">
+<meta property="og:title" content="Pipes: Free Online Pipe Puzzle Game | GameHub">
+<meta property="og:description" content="Rotate the pipes and get the water flowing across 10 levels.">
+<meta property="og:image" content="https://gamehub.modulelabs.in/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pipes puzzle game preview">
+<meta property="og:site_name" content="GameHub">
+<meta property="og:locale" content="en_US">
+<meta property="fb:pages" content="61597667744341">
+<meta property="fb:app_id" content="1144327178228824">
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:url" content="https://gamehub.modulelabs.in/pipes/pipes.html">
+<meta name="twitter:title" content="Pipes: Free Online Pipe Puzzle Game | GameHub">
+<meta name="twitter:description" content="Rotate the pipes and get the water flowing across 10 levels.">
+<meta name="twitter:image" content="https://gamehub.modulelabs.in/og-cover.jpg">
+<meta name="twitter:image:alt" content="Pipes puzzle game preview">
+<meta name="twitter:site" content="@gamehub">
+<meta name="twitter:creator" content="@gamehub">
+
+<!-- Performance / Resource Hints -->
+<link rel="preconnect" href="https://gamehub.modulelabs.in">
+<link rel="dns-prefetch" href="https://gamehub.modulelabs.in">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<!-- ============ GOOGLE ANALYTICS 4 ============ -->
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4G7JPGMPJH"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+gtag('js', new Date());
+gtag('config', 'G-4G7JPGMPJH', {
+  'send_page_view': true,
+  'anonymize_ip': true,
+  'allow_google_signals': false
+});
+</script>
+<!-- Structured Data (JSON-LD) -->
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Pipes","url":"https://gamehub.modulelabs.in/pipes/pipes.html","description":"Play Pipes, a free online puzzle. Rotate the pipes to carry water to the exit across 10 levels, with hints, music and sound. No download.","image":"https://gamehub.modulelabs.in/og-cover.jpg","genre":"Puzzle","applicationCategory":"GameApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"publisher":{"@type":"Organization","name":"Module Labs","url":"https://www.modulelabs.in/"}}</script>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pipes.css">
+</head>
+
+<body>
+<div class="cloud"></div><div class="cloud c2"></div>
+<header>
+  <a href="../index.html">← Games</a>
+  <h1>Pipes</h1>
+  <img src="https://www.modulelabs.in/img/logo_1.png" alt="Module Labs">
+</header>
+<main>
+  <aside>
+    <button id="play"></button>
+    <button id="settingsBtn">⚙️ Settings</button>
+    <button id="rulesBtn">📖 Game rules</button>
+    <h2>Levels</h2>
+    <div id="levels"></div>
+  </aside>
+  <section class="stage">
+    <div class="stats"><span id="level"></span><span id="score"></span><span id="time"></span></div>
+    <div class="board"><b class="in">💧</b><div id="grid"></div><b class="out" id="out">🏡</b></div>
+    <p id="msg" role="status"></p>
+  </section>
+  <aside>
+    <button id="sound"></button>
+    <button id="music"></button>
+    <button id="reset">↻ Reset</button>
+    <button id="hint" class="go"></button>
+  </aside>
+</main>
+<article><h2>Play Pipes online</h2><p>Pipes is a free logic puzzle for mobile and desktop. Turn each pipe piece until water flows from the tap to the house.</p></article>
+<dialog id="rules">
+  <h2>Game rules</h2>
+  <ul>
+    <li>Tap a tile to turn its pipe a quarter turn.</li>
+    <li>Join the pipes from the water drop (top left) to the house (bottom right).</li>
+    <li>Pipes holding water turn blue. Not every tile is needed.</li>
+    <li>Finish before the timer ends to unlock the next level.</li>
+    <li>A hint sets one correct pipe and locks it. You get 3 per level.</li>
+  </ul>
+  <form method="dialog"><button class="go">Got it</button></form>
+</dialog>
+<dialog id="settings">
+  <h2>Settings</h2>
+  <label><input type="checkbox" id="optSound"> Sound effects</label>
+  <label><input type="checkbox" id="optMusic"> Background music</label>
+  <label><input type="checkbox" id="optTimer"> Level timer</label>
+  <button id="wipe">Reset progress</button>
+  <form method="dialog"><button class="go">Done</button></form>
+</dialog>
+<dialog id="end">
+  <h2 id="endTitle"></h2><p id="endText"></p>
+  <form method="dialog"><button id="again" class="go"></button></form>
+</dialog>
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+// [grid size, seconds]
+const LEVELS = [[5,100],[5,90],[5,90],[5,75],[6,120],[6,100],[7,150],[7,130],[8,180],[8,150]];
+const save = {level:0, unlocked:0, score:0, sound:true, music:false, timer:true};
+try { Object.assign(save, JSON.parse(localStorage.getItem('pipesSave'))); } catch(e){}
+const store = () => { try { localStorage.setItem('pipesSave', JSON.stringify(save)); } catch(e){} };
+let tiles, n, time, hints, state, audio, note = 0;
+
+function tone(freq, len, vol){
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if(!Ctx) return;
+  audio = audio || new Ctx(); audio.resume();
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+  o.frequency.value = freq; g.gain.setValueAtTime(.001, t);
+  g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + len);
+}
+const sfx = (f, len) => { if(save.sound) tone(f, len, .18); };
+// soft looping tune
+const TUNE = [262,330,392,330,294,349,440,349,262,330,392,523,294,349,392,294];
+setInterval(() => { if(save.music && audio && !document.hidden) tone(TUNE[note++ % TUNE.length], .9, .05); }, 450);
+
+// sides: north 1, east 2, south 4, west 8
+const rot = (m, t) => { for(let i = 0; i < t % 4; i++) m = ((m << 1) | (m >> 3)) & 15; return m; };
+const DIRS = [[1,-1,0,4],[2,0,1,8],[4,1,0,1],[8,0,-1,2]];
+
+function makePath(){
+  const seen = new Set(), path = [];
+  (function walk(r, c){
+    seen.add(r * n + c); path.push(r * n + c);
+    if(r === n - 1 && c === n - 1) return true;
+    for(const [, dr, dc] of [...DIRS].sort(() => Math.random() - .5)){
+      const y = r + dr, x = c + dc;
+      if(y >= 0 && x >= 0 && y < n && x < n && !seen.has(y * n + x) && walk(y, x)) return true;
+    }
+    path.pop(); return false;
+  })(0, 0);
+  return path;
+}
+const side = (a, b) => b === a - n ? 1 : b === a + 1 ? 2 : b === a + n ? 4 : 8;
+
+function filled(){
+  const wet = new Set(), queue = tiles[0].mask() & 8 ? [0] : [];
+  while(queue.length){
+    const i = queue.pop(); if(wet.has(i)) continue; wet.add(i);
+    DIRS.forEach(([bit, dr, dc, back]) => {
+      const r = (i / n | 0) + dr, c = i % n + dc;
+      if(r >= 0 && c >= 0 && r < n && c < n && tiles[i].mask() & bit && tiles[r * n + c].mask() & back) queue.push(r * n + c);
+    });
+  }
+  return wet;
+}
+const solved = wet => wet.has(n * n - 1) && tiles[n * n - 1].mask() & 2;
+
+function start(){
+  const [size, seconds] = LEVELS[save.level];
+  n = size; time = seconds; hints = 3; state = 'play';
+  const path = makePath();
+  tiles = Array.from({length:n * n}, () => ({base:Math.random() < .4 ? 10 : 3, sol:null, locked:false,
+    turns:Math.random() * 4 | 0, mask(){ return rot(this.base, this.turns); }}));
+  path.forEach((i, k) => {
+    const t = tiles[i];
+    t.sol = (k ? side(i, path[k-1]) : 8) | (k < path.length - 1 ? side(i, path[k+1]) : 2);
+    t.base = t.sol === 5 || t.sol === 10 ? 10 : 3;
+  });
+  while(solved(filled())) tiles[path[0]].turns++;
+  $('grid').textContent = ''; $('grid').style.setProperty('--n', n);
+  tiles.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.className = 'tile'; b.setAttribute('aria-label', 'Turn pipe ' + (i + 1));
+    const d = t.base === 10 ? 'M0 50H100' : 'M50 0Q50 50 100 50';
+    const caps = t.base === 10 ? 'M6 27V73M94 27V73' : 'M27 6H73M94 27V73';
+    b.innerHTML = '<svg viewBox="0 0 100 100"><path class="rim" d="' + d + '"/><path class="body" d="' + d + '"/><path class="shine" d="' + d + '"/><path class="cap" d="' + caps + '"/></svg>';
+    b.addEventListener('click', () => {
+      if(state !== 'play' || t.locked) return;
+      t.turns++; sfx(420, .08); update();
+    });
+    t.el = b; $('grid').appendChild(b);
+  });
+  $('msg').textContent = 'Turn the pipes to reach the house.';
+  update();
+}
+
+function update(){
+  const wet = filled();
+  tiles.forEach((t, i) => {
+    t.el.firstChild.style.transform = 'rotate(' + t.turns * 90 + 'deg)';
+    t.el.classList.toggle('wet', wet.has(i)); t.el.classList.toggle('locked', t.locked);
+  });
+  $('out').classList.toggle('wet', !!solved(wet));
+  if(state === 'play' && solved(wet)) finish(true);
+  draw();
+}
+
+function draw(){
+  $('level').textContent = 'Level ' + (save.level + 1);
+  $('score').textContent = 'Score ' + save.score;
+  $('time').textContent = save.timer ? '⏱ ' + Math.floor(time / 60) + ':' + String(time % 60).padStart(2, '0') : '⏱ Off';
+  $('play').textContent = state === 'paused' ? '▶ Play' : '⏸ Pause';
+  $('play').disabled = state === 'over';
+  $('grid').classList.toggle('paused', state === 'paused');
+  $('sound').textContent = save.sound ? '🔊 Sound on' : '🔇 Sound off';
+  $('music').textContent = save.music ? '🎵 Music on' : '🎵 Music off';
+  $('hint').textContent = '💡 Hint (' + hints + ')';
+  $('hint').disabled = state !== 'play' || !hints;
+  $('optSound').checked = save.sound; $('optMusic').checked = save.music; $('optTimer').checked = save.timer;
+  $('levels').textContent = '';
+  LEVELS.forEach((l, i) => {
+    const b = document.createElement('button');
+    b.textContent = i <= save.unlocked ? i + 1 : '🔒'; b.disabled = i > save.unlocked;
+    if(i === save.level) b.className = 'go';
+    b.addEventListener('click', () => { save.level = i; store(); start(); });
+    $('levels').appendChild(b);
+  });
+}
+
+function finish(won){
+  state = 'over';
+  const last = save.level === LEVELS.length - 1, points = won ? 100 * n + (save.timer ? time * 5 : 0) : 0;
+  if(won){ save.score += points; save.unlocked = Math.max(save.unlocked, Math.min(save.level + 1, LEVELS.length - 1)); store(); }
+  $('endTitle').textContent = won ? '🏆 Congratulations!' : '⏰ Try again!';
+  $('endText').textContent = won ? 'The water is flowing. +' + points + ' points.' + (last ? ' You finished every level!' : '') : 'Time ran out before the water got through.';
+  $('again').textContent = won ? (last ? 'Play again' : 'Next level') : 'Try again';
+  $('again').dataset.won = won ? '1' : '';
+  (won ? [523,659,784,1047] : [330,247,196]).forEach((f, i) => setTimeout(() => sfx(f, .3), i * 160));
+  setTimeout(() => $('end').showModal(), 800);
+}
+
+setInterval(() => {
+  if(state !== 'play' || !save.timer || document.hidden || document.querySelector('dialog[open]')) return;
+  time--; draw();
+  if(time <= 0) finish(false);
+}, 1000);
+
+$('again').addEventListener('click', () => {
+  if($('again').dataset.won) save.level = (save.level + 1) % LEVELS.length;
+  store(); start();
+});
+$('play').addEventListener('click', () => { state = state === 'paused' ? 'play' : 'paused'; draw(); });
+$('reset').addEventListener('click', start);
+$('hint').addEventListener('click', () => {
+  const t = tiles.find(x => x.sol !== null && !x.locked && x.mask() !== x.sol) ;
+  if(!t) return;
+  while(t.mask() !== t.sol) t.turns++;
+  t.locked = true; hints--; sfx(700, .2); update();
+});
+function toggle(key, value){ save[key] = value; store(); if(value && key !== 'timer') tone(600, .15, .1); draw(); }
+$('sound').addEventListener('click', () => toggle('sound', !save.sound));
+$('music').addEventListener('click', () => toggle('music', !save.music));
+[['optSound','sound'],['optMusic','music'],['optTimer','timer']].forEach(([id, key]) => $(id).addEventListener('change', e => toggle(key, e.target.checked)));
+$('wipe').addEventListener('click', () => { Object.assign(save, {level:0, unlocked:0, score:0}); store(); $('settings').close(); start(); });
+$('rulesBtn').addEventListener('click', () => $('rules').showModal());
+$('settingsBtn').addEventListener('click', () => $('settings').showModal());
+// browsers allow audio only after a tap
+addEventListener('pointerdown', () => { if(save.music) tone(TUNE[0], .3, .03); }, {once:true});
+start();
+})();
+</script>
+</body>
+</html>

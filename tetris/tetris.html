@@ -1,4 +1,79 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tetris – Play Games</title><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="tetris.css"></head><body><header class="bar"><a href="../index.html">← Games</a><h1>Tetris</h1><button class="btn alt sm" id="new">New</button></header><main><div class="stats"><div class="stat"><small>SCORE</small><b id="sc">0</b></div><div class="stat"><small>BEST</small><b id="bs">0</b></div></div><div class="wrap"><canvas class="cvs" id="cv" width="300" height="600"></canvas><div class="side"><div class="stat"><small>NEXT</small><canvas id="nx" width="96" height="96"></canvas></div><div class="stat"><small>LEVEL</small><b id="lv">1</b></div><div class="stat"><small>LINES</small><b id="ln">0</b></div></div></div><div class="pad touch"><button id="bl">◀</button><button id="bt">⟳</button><button id="br">▶</button><button id="bd">▼</button><button id="bh">⤓</button></div><p class="hint">← → move · ↑ rotate · ↓ soft drop · Space hard drop</p></main><div class="modal" id="modal"><div><h2 id="mt"></h2><p id="mp"></p><button class="btn" id="mb">Play again</button></div></div><script>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<!-- Favicon -->
+<link rel="shortcut icon" href="https://gamehub.modulelabs.in/favicon/favicon.ico" type="image/x-icon">
+<link rel="apple-touch-icon" sizes="180x180" href="https://gamehub.modulelabs.in/favicon/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://gamehub.modulelabs.in/favicon/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="https://gamehub.modulelabs.in/favicon/favicon-16x16.png">
+<link rel="manifest" href="https://gamehub.modulelabs.in/favicon/site.webmanifest">
+
+<!-- Microsoft Clarity -->
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zzp9l2dfpg");
+</script>
+
+<!-- Primary Meta Tags -->
+<title>Tetris — Play Free Online Tetris Game | GameHub</title>
+<meta name="title" content="Tetris — Play Free Online Tetris Game | GameHub">
+<meta name="description" content="Play Tetris free online. Stack falling blocks, clear lines, and chase high scores. Instant play, no download or signup required — works on mobile and desktop.">
+<meta name="keywords" content="tetris, tetris online, free tetris, play tetris online, tetris game, block puzzle game, falling blocks game, classic tetris">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="googlebot" content="index, follow">
+<meta name="author" content="GameHub">
+<meta name="language" content="English">
+<meta name="rating" content="general">
+<meta name="theme-color" content="#0a0000">
+
+<!-- Canonical & Alternates -->
+<link rel="canonical" href="https://gamehub.modulelabs.in/tetris/tetris.html">
+<link rel="alternate" hreflang="en" href="https://gamehub.modulelabs.in/tetris/tetris.html">
+<link rel="alternate" hreflang="x-default" href="https://gamehub.modulelabs.in/tetris/tetris.html">
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gamehub.modulelabs.in/tetris/tetris.html">
+<meta property="og:title" content="Tetris — Play Free Online Tetris Game | GameHub">
+<meta property="og:description" content="Play Tetris free online. Stack falling blocks, clear lines, and chase high scores. Instant play, no download or signup required.">
+<meta property="og:image" content="https://gamehub.modulelabs.in/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tetris game preview">
+<meta property="og:site_name" content="GameHub">
+<meta property="og:locale" content="en_US">
+<meta property="fb:pages" content="61597667744341">
+<meta property="fb:app_id" content="1144327178228824">
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:url" content="https://gamehub.modulelabs.in/tetris/tetris.html">
+<meta name="twitter:title" content="Tetris — Play Free Online Tetris Game | GameHub">
+<meta name="twitter:description" content="Play Tetris free online. Stack falling blocks, clear lines, and chase high scores. Instant play, no download or signup required.">
+<meta name="twitter:image" content="https://gamehub.modulelabs.in/og-cover.jpg">
+<meta name="twitter:image:alt" content="Tetris game preview">
+<meta name="twitter:site" content="@gamehub">
+<meta name="twitter:creator" content="@gamehub">
+
+<!-- Performance / Resource Hints -->
+<link rel="preconnect" href="https://gamehub.modulelabs.in">
+<link rel="dns-prefetch" href="https://gamehub.modulelabs.in">
+
+<!-- Structured Data (JSON-LD) -->
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": ["VideoGame", "WebApplication"], "name": "Tetris", "url": "https://gamehub.modulelabs.in/tetris/tetris.html", "description": "Play Tetris free online. Stack falling blocks, clear lines, and chase high scores. Instant play, no download or signup required.", "image": "https://gamehub.modulelabs.in/og-cover.jpg", "genre": "Puzzle", "applicationCategory": "GameApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}, "publisher": {"@type": "Organization", "name": "Module Labs", "url": "https://www.modulelabs.in/"}}</script>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="tetris.css">
+</head>
+
+
+<body><header class="bar"><a href="../index.html">← Games</a><h1>Tetris</h1><button class="btn alt sm" id="new">New</button></header><main><div class="stats"><div class="stat"><small>SCORE</small><b id="sc">0</b></div><div class="stat"><small>BEST</small><b id="bs">0</b></div></div><div class="wrap"><canvas class="cvs" id="cv" width="300" height="600"></canvas><div class="side"><div class="stat"><small>NEXT</small><canvas id="nx" width="96" height="96"></canvas></div><div class="stat"><small>LEVEL</small><b id="lv">1</b></div><div class="stat"><small>LINES</small><b id="ln">0</b></div></div></div><div class="pad touch"><button id="bl">◀</button><button id="bt">⟳</button><button id="br">▶</button><button id="bd">▼</button><button id="bh">⤓</button></div><p class="hint">← → move · ↑ rotate · ↓ soft drop · Space hard drop</p></main><div class="modal" id="modal"><div><h2 id="mt"></h2><p id="mp"></p><button class="btn" id="mb">Play again</button></div></div><script>
 const $=i=>document.getElementById(i);
 function modal(t,p,l,cb){$('mt').textContent=t;$('mp').textContent=p;$('mb').textContent=l;$('modal').classList.add('show');$('mb').onclick=()=>{$('modal').classList.remove('show');cb()}}
 const cv=$('cv'),x=cv.getContext('2d'),n2=$('nx').getContext('2d'),CW=10,CH=20,S=30;

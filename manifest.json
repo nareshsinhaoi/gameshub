@@ -1,0 +1,52 @@
+{
+  "name": "GameHub — Free Online Games",
+  "short_name": "GameHub",
+  "description": "Play free online games — card games, puzzles, arcade, and more. Instant play, no download or signup required.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a0000",
+  "theme_color": "#0a0000",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "https://gamehub.modulelabs.in/favicon/favicon-16x16.png",
+      "sizes": "16x16",
+      "type": "image/png"
+    },
+    {
+      "src": "https://gamehub.modulelabs.in/favicon/favicon-32x32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "https://gamehub.modulelabs.in/favicon/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://gamehub.modulelabs.in/favicon/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://gamehub.modulelabs.in/favicon/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "All Games",
+      "short_name": "Games",
+      "url": "/",
+      "description": "Browse all free online games"
+    }
+  ]
+}

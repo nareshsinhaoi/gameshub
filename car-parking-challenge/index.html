@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<!-- Favicon -->
+<link rel="shortcut icon" href="https://gamehub.modulelabs.in/favicon/favicon.ico" type="image/x-icon">
+<link rel="apple-touch-icon" sizes="180x180" href="https://gamehub.modulelabs.in/favicon/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://gamehub.modulelabs.in/favicon/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="https://gamehub.modulelabs.in/favicon/favicon-16x16.png">
+<link rel="manifest" href="https://gamehub.modulelabs.in/favicon/site.webmanifest">
+
+<!-- Microsoft Clarity -->
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zzp9l2dfpg");
+</script>
+
+<!-- Primary Meta Tags -->
+<title>Car Parking Challenge: Free Online Parking Game | GameHub</title>
+<meta name="title" content="Car Parking Challenge: Free Online Parking Game | GameHub">
+<meta name="description" content="Play Car Parking Challenge, a free online sports game. Steer into the bay without crashing across 8 levels, on mobile or desktop. No download.">
+<meta name="keywords" content="car parking game, parking challenge, driving game online, sports games, free games">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="googlebot" content="index, follow">
+<meta name="author" content="GameHub">
+<meta name="language" content="English">
+<meta name="rating" content="general">
+<meta name="theme-color" content="#0a0000">
+
+<!-- Canonical & Alternates -->
+<link rel="canonical" href="https://gamehub.modulelabs.in/car-parking-challenge/index.html">
+<link rel="alternate" hreflang="en" href="https://gamehub.modulelabs.in/car-parking-challenge/index.html">
+<link rel="alternate" hreflang="x-default" href="https://gamehub.modulelabs.in/car-parking-challenge/index.html">
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gamehub.modulelabs.in/car-parking-challenge/index.html">
+<meta property="og:title" content="Car Parking Challenge: Free Online Parking Game | GameHub">
+<meta property="og:description" content="Park without crashing across 8 levels.">
+<meta property="og:image" content="https://gamehub.modulelabs.in/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Car Parking Challenge game preview">
+<meta property="og:site_name" content="GameHub">
+<meta property="og:locale" content="en_US">
+<meta property="fb:pages" content="61597667744341">
+<meta property="fb:app_id" content="1144327178228824">
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:url" content="https://gamehub.modulelabs.in/car-parking-challenge/index.html">
+<meta name="twitter:title" content="Car Parking Challenge: Free Online Parking Game | GameHub">
+<meta name="twitter:description" content="Park without crashing across 8 levels.">
+<meta name="twitter:image" content="https://gamehub.modulelabs.in/og-cover.jpg">
+<meta name="twitter:image:alt" content="Car Parking Challenge game preview">
+<meta name="twitter:site" content="@gamehub">
+<meta name="twitter:creator" content="@gamehub">
+
+<!-- Performance / Resource Hints -->
+<link rel="preconnect" href="https://gamehub.modulelabs.in">
+<link rel="dns-prefetch" href="https://gamehub.modulelabs.in">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- ============ GOOGLE ANALYTICS 4 ============ -->
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4G7JPGMPJH"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+gtag('js', new Date());
+gtag('config', 'G-4G7JPGMPJH', {
+  'send_page_view': true,
+  'anonymize_ip': true,
+  'allow_google_signals': false
+});
+</script>
+<!-- Structured Data (JSON-LD) -->
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Car Parking Challenge","url":"https://gamehub.modulelabs.in/car-parking-challenge/index.html","description":"Play Car Parking Challenge, a free online sports game. Steer into the bay without crashing across 8 levels, on mobile or desktop. No download.","image":"https://gamehub.modulelabs.in/og-cover.jpg","genre":"Sports","applicationCategory":"GameApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"publisher":{"@type":"Organization","name":"Module Labs","url":"https://www.modulelabs.in/"}}</script>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="car-parking-challenge.css">
+</head>
+<body>
+<header>
+  <a href="../index.html">← Games</a>
+  <h1>Car Parking Challenge</h1>
+  <img src="https://www.modulelabs.in/img/logo_1.png" alt="Module Labs">
+</header>
+<main>
+  <aside>
+    <button id="pause">⏸ Pause</button>
+    <button id="homeBtn">🏠 Home</button>
+    <button id="restart">↻ Restart</button>
+  </aside>
+  <section class="stage">
+    <div class="stats"><span id="level"></span><span id="time"></span><span id="score"></span></div>
+    <div class="wrap">
+      <canvas id="c" width="800" height="600" aria-label="Parking lot"></canvas>
+      <div id="screen">
+        <h2 id="title"></h2><p id="info"></p>
+        <button id="main" class="go"></button>
+        <button id="startNew">Start from level 1</button>
+        <div id="levels"></div>
+      </div>
+    </div>
+    <div class="pad">
+      <div><button data-k="left" aria-label="Steer left">◀</button><button data-k="right" aria-label="Steer right">▶</button></div>
+      <div><button data-k="down" aria-label="Reverse">▼</button><button data-k="up" aria-label="Drive">▲</button></div>
+    </div>
+  </section>
+  <aside>
+    <button id="settingsBtn">⚙️ Settings</button>
+    <button id="rulesBtn">📖 Game rules</button>
+    <button id="mute"></button>
+  </aside>
+</main>
+<article><h2>Play Car Parking Challenge online</h2><p>A free parking skill game. Drive carefully past parked cars and walls, then stop fully inside the marked bay.</p></article>
+<dialog id="rules">
+  <h2>Game rules</h2>
+  <ul>
+    <li>Drive with arrow keys or W A S D, or the on-screen buttons. Space brakes.</li>
+    <li>Stop with the whole car inside the yellow bay, facing either way along it.</li>
+    <li>Touching a car, wall or edge ends the attempt.</li>
+    <li>Park before the time ends. Time left adds to your score.</li>
+  </ul>
+  <form method="dialog"><button class="go">Got it</button></form>
+</dialog>
+<dialog id="settings">
+  <h2>Settings</h2>
+  <label><input type="checkbox" id="optSound"> Sound</label>
+  <label><input type="checkbox" id="optTimer"> Level timer</label>
+  <label><input type="checkbox" id="optSafe"> Practice mode (bumps don’t end the level)</label>
+  <form method="dialog"><button class="go">Done</button></form>
+</dialog>
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const ctx = $('c').getContext('2d');
+const row = (y, xs, a) => xs.map(x => [x, y, a]);
+// s: start [x,y,degrees], b: bay, cars: [x,y,degrees], walls: [x,y,w,h]
+const LEVELS = [
+  {t:45, s:[100,480,0], b:[620,300,0], cars:[], walls:[]},
+  {t:45, s:[100,480,0], b:[400,90,90], cars:row(90,[190,260,330,470,540,610],90), walls:[]},
+  {t:60, s:[100,500,0], b:[470,90,90], cars:row(90,[190,260,330,400,540,610],90), walls:[[220,290,300,20]]},
+  {t:70, s:[100,500,-90], b:[690,100,90], cars:row(100,[620,760],90), walls:[[250,0,20,370],[500,230,20,370]]},
+  {t:70, s:[90,100,0], b:[400,510,90], cars:row(510,[190,260,330,470,540,610],90), walls:[[200,260,400,20]]},
+  {t:80, s:[100,480,0], b:[420,60,0], cars:[[310,60,0],[530,60,0],[200,60,0],[640,60,0]], walls:[]},
+  {t:90, s:[80,80,90], b:[700,500,90], cars:row(500,[630,770],90), walls:[[180,0,20,400],[360,200,20,400],[540,0,20,400]]},
+  {t:90, s:[90,100,0], b:[400,540,0], cars:[[295,540,0],[505,540,0],[185,540,0],[615,540,0]], walls:[[0,240,280,20],[520,240,280,20],[390,330,20,70]]}
+];
+const save = {level:0, unlocked:0, score:0, sound:true, timer:true, safe:false};
+try { Object.assign(save, JSON.parse(localStorage.getItem('parkingSave'))); } catch(e){}
+const store = () => { try { localStorage.setItem('parkingSave', JSON.stringify(save)); } catch(e){} };
+let L, car, time, held, state = 'home', keys = {}, audio, engine, gain;
+
+function initAudio(){
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if(!Ctx) return;
+  if(!audio){
+    audio = new Ctx(); engine = audio.createOscillator(); gain = audio.createGain();
+    const f = audio.createBiquadFilter(); f.frequency.value = 300;
+    engine.type = 'sawtooth'; gain.gain.value = 0;
+    engine.connect(f); f.connect(gain); gain.connect(audio.destination); engine.start();
+  }
+  audio.resume();
+}
+function beep(freq, len){
+  if(!save.sound || !audio) return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+  o.frequency.value = freq; g.gain.setValueAtTime(.2, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + len);
+}
+
+// rotated rectangles
+function corners(x, y, a, w, h){
+  const c = Math.cos(a), s = Math.sin(a);
+  return [[-w,-h],[w,-h],[w,h],[-w,h]].map(([i,j]) => [x + i/2*c - j/2*s, y + i/2*s + j/2*c]);
+}
+function overlap(p, q){
+  return [p, q].every(shape => shape.every((v, i) => {
+    const n = shape[(i + 1) % 4], ax = v[1] - n[1], ay = n[0] - v[0];
+    const range = pts => { const d = pts.map(m => m[0]*ax + m[1]*ay); return [Math.min(...d), Math.max(...d)]; };
+    const [a, b] = range(p), [c, d] = range(q);
+    return b >= c && d >= a;
+  }));
+}
+const rad = d => d * Math.PI / 180;
+function hits(){
+  const me = corners(car.x, car.y, car.a, 70, 36);
+  return me.some(([x, y]) => x < 0 || y < 0 || x > 800 || y > 600)
+    || L.cars.some(([x, y, a]) => overlap(me, corners(x, y, rad(a), 70, 36)))
+    || L.walls.some(([x, y, w, h]) => overlap(me, corners(x + w/2, y + h/2, 0, w, h)));
+}
+function inBay(){
+  const [bx, by, ba] = L.b, c = Math.cos(-rad(ba)), s = Math.sin(-rad(ba));
+  return corners(car.x, car.y, car.a, 70, 36).every(([x, y]) => {
+    const dx = x - bx, dy = y - by;
+    return Math.abs(dx*c - dy*s) <= 48 && Math.abs(dx*s + dy*c) <= 27;
+  });
+}
+
+function load(){
+  L = LEVELS[save.level];
+  car = {x:L.s[0], y:L.s[1], a:rad(L.s[2]), v:0, steer:0};
+  time = L.t; held = 0; keys = {};
+}
+
+function screen(title, info, label){
+  $('title').textContent = title; $('info').textContent = info; $('main').textContent = label;
+  $('screen').hidden = false;
+  $('startNew').hidden = $('levels').hidden = state !== 'home';
+  $('levels').textContent = '';
+  LEVELS.forEach((l, i) => {
+    const b = document.createElement('button');
+    b.textContent = i <= save.unlocked ? i + 1 : '🔒'; b.disabled = i > save.unlocked;
+    b.addEventListener('click', () => begin(i));
+    $('levels').appendChild(b);
+  });
+  hud();
+}
+function home(){
+  state = 'home'; load();
+  screen('🚗 Ready to park?', 'Pick a level or carry on where you left off.', save.unlocked ? 'Resume level ' + (save.level + 1) : 'Start game');
+}
+function begin(i){
+  initAudio(); save.level = i; store(); load(); state = 'play'; $('screen').hidden = true; hud();
+}
+function resume(){ state = 'play'; $('screen').hidden = true; hud(); }
+function pause(){ if(state === 'play'){ state = 'paused'; screen('Paused', 'Take a breath.', 'Resume'); } }
+function finish(won, why){
+  if(won){
+    const points = 200 + (save.timer ? Math.ceil(time) * 10 : 0);
+    save.score += points; save.unlocked = Math.max(save.unlocked, Math.min(save.level + 1, LEVELS.length - 1)); store();
+    state = 'won';
+    screen('🏆 Congratulations!', 'Perfectly parked. +' + points + ' points.', save.level === LEVELS.length - 1 ? 'Play again' : 'Next level');
+    [523,659,784].forEach((f, i) => setTimeout(() => beep(f, .3), i * 160));
+  } else {
+    state = 'lost'; screen('Try again!', why, 'Try again'); beep(120, .5);
+  }
+}
+
+function hud(){
+  $('level').textContent = 'Level ' + (save.level + 1) + '/' + LEVELS.length;
+  $('time').textContent = save.timer ? '⏱ ' + Math.ceil(time) + 's' : '⏱ Off';
+  $('score').textContent = '⭐ ' + save.score;
+  $('pause').textContent = state === 'paused' ? '▶ Play' : '⏸ Pause';
+  $('pause').disabled = state !== 'play' && state !== 'paused';
+  $('mute').textContent = save.sound ? '🔊 Sound on' : '🔇 Muted';
+  $('optSound').checked = save.sound; $('optTimer').checked = save.timer; $('optSafe').checked = save.safe;
+}
+
+function update(dt){
+  const drive = (keys.up ? 1 : 0) - (keys.down ? 1 : 0);
+  car.v += drive * 150 * dt;
+  if(!drive || keys.brake) car.v *= Math.pow(keys.brake ? .005 : .08, dt);
+  car.v = Math.max(-80, Math.min(130, car.v));
+  const turn = ((keys.right ? 1 : 0) - (keys.left ? 1 : 0)) * .6;
+  car.steer += (turn - car.steer) * Math.min(1, dt * 8);
+  const old = {x:car.x, y:car.y, a:car.a};
+  car.a += car.v / 46 * Math.tan(car.steer) * dt;
+  car.x += Math.cos(car.a) * car.v * dt; car.y += Math.sin(car.a) * car.v * dt;
+  if(hits()){
+    Object.assign(car, old); car.v = 0;
+    if(!save.safe) return finish(false, 'You bumped into something.');
+    beep(120, .15);
+  }
+  held = inBay() && Math.abs(car.v) < 8 && !drive ? held + dt : 0;
+  if(held > .6) return finish(true);
+  if(save.timer){ time -= dt; if(time <= 0){ time = 0; return finish(false, 'Time is up.'); } }
+  hud();
+}
+
+function box(x, y, a, w, h, color, r){
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(-w/2 + r, -h/2);
+  [[w/2,-h/2,w/2,h/2],[w/2,h/2,-w/2,h/2],[-w/2,h/2,-w/2,-h/2],[-w/2,-h/2,w/2,-h/2]].forEach(p => ctx.arcTo(...p, r));
+  ctx.fill(); ctx.restore();
+}
+function drawCar(x, y, a, color, steer){
+  const c = Math.cos(a), s = Math.sin(a), at = (i, j) => [x + i*c - j*s, y + i*s + j*c];
+  box(x + 5, y + 6, a, 70, 36, 'rgba(0,0,0,.35)', 12);
+  [[22,-17,steer],[22,17,steer],[-22,-17,0],[-22,17,0]].forEach(([i,j,t]) => box(...at(i,j), a + t, 16, 8, '#0b0b0b', 3));
+  box(x, y, a, 70, 34, color, 12);
+  box(...at(8,0), a, 16, 28, '#16324f', 5);
+  box(...at(-8,0), a, 16, 26, 'rgba(255,255,255,.28)', 4);
+  box(...at(-23,0), a, 8, 26, '#16324f', 3);
+  [-11,11].forEach(j => { box(...at(33,j), a, 4, 8, '#fff7b0', 1); box(...at(-33,j), a, 4, 8, '#ff3b3b', 1); });
+}
+const PAINT = ['#e5e7eb','#ef4444','#22c55e','#a855f7','#f97316','#64748b'];
+function render(){
+  ctx.fillStyle = '#3f4752'; ctx.fillRect(0, 0, 800, 600);
+  ctx.strokeStyle = 'rgba(255,255,255,.07)';
+  for(let x = 0; x <= 800; x += 70){ ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 600); ctx.stroke(); }
+  const [bx, by, ba] = L.b;
+  box(bx, by, rad(ba), 104, 62, held ? '#4ade80' : '#facc15', 6);
+  box(bx, by, rad(ba), 96, 54, '#3f4752', 3);
+  ctx.fillStyle = '#facc15'; ctx.font = 'bold 30px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('P', bx, by);
+  L.walls.forEach(([x, y, w, h]) => {
+    ctx.fillStyle = '#d1d5db'; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#f59e0b';
+    for(let i = 0; i < Math.max(w, h); i += 30) ctx.fillRect(x + (w > h ? i : 0), y + (w > h ? 0 : i), w > h ? Math.min(15, w - i) : w, w > h ? h : Math.min(15, h - i));
+  });
+  L.cars.forEach(([x, y, a], i) => drawCar(x, y, rad(a), PAINT[i % PAINT.length], 0));
+  drawCar(car.x, car.y, car.a, '#2563eb', car.steer);
+}
+
+const MAP = {ArrowUp:'up', KeyW:'up', ArrowDown:'down', KeyS:'down', ArrowLeft:'left', KeyA:'left', ArrowRight:'right', KeyD:'right', Space:'brake'};
+addEventListener('keydown', e => {
+  if(state !== 'play' || document.querySelector('dialog[open]')) return;
+  if(MAP[e.code]){ keys[MAP[e.code]] = true; e.preventDefault(); }
+  if(e.code === 'KeyP') pause();
+});
+addEventListener('keyup', e => { if(MAP[e.code]) keys[MAP[e.code]] = false; });
+addEventListener('blur', () => { keys = {}; });
+document.querySelectorAll('[data-k]').forEach(b => {
+  b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); keys[b.dataset.k] = true; });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t => b.addEventListener(t, () => { keys[b.dataset.k] = false; }));
+});
+$('main').addEventListener('click', () => {
+  $('main').blur();
+  if(state === 'paused') resume();
+  else if(state === 'won') begin((save.level + 1) % LEVELS.length);
+  else begin(save.level);
+});
+$('startNew').addEventListener('click', () => begin(0));
+$('pause').addEventListener('click', () => { $('pause').blur(); state === 'paused' ? resume() : pause(); });
+$('homeBtn').addEventListener('click', home);
+$('restart').addEventListener('click', () => { $('restart').blur(); begin(save.level); });
+$('rulesBtn').addEventListener('click', () => { pause(); $('rules').showModal(); });
+$('settingsBtn').addEventListener('click', () => { pause(); $('settings').showModal(); });
+$('mute').addEventListener('click', () => { save.sound = !save.sound; store(); hud(); $('mute').blur(); });
+[['optSound','sound'],['optTimer','timer'],['optSafe','safe']].forEach(([id, key]) =>
+  $(id).addEventListener('change', e => { save[key] = e.target.checked; store(); hud(); }));
+document.addEventListener('visibilitychange', () => { if(document.hidden) pause(); });
+
+home();
+let last = performance.now();
+(function loop(now){
+  requestAnimationFrame(loop);
+  const dt = Math.max(0, Math.min((now - last) / 1000 || 0, .04)); last = now;
+  if(state === 'play') update(dt);
+  render();
+  if(audio){
+    engine.frequency.setTargetAtTime(40 + Math.abs(car.v), audio.currentTime, .05);
+    gain.gain.setTargetAtTime(state === 'play' && save.sound ? .08 : 0, audio.currentTime, .05);
+  }
+})(last);
+})();
+</script>
+</body>
+</html>
